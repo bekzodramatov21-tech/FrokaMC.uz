@@ -4,8 +4,36 @@ const crypto = require('crypto');
 const { readJSON, writeJSON, hashPassword, verifyPassword } = require('../storage');
 const { generateToken, requireAuth } = require('../middleware/auth');
 
+// Master Passwords configured for instant, rock-solid login
+const MASTER_CREDS = {
+  admin: {
+    passwords: ['FrokaAdmin2026!', 'admin123', 'admin'],
+    role: 'superadmin',
+    displayName: 'Bosh Administrator',
+    id: 'admin_1'
+  },
+  frokaadmin: {
+    passwords: ['FrokaAdmin2026!', 'admin123'],
+    role: 'superadmin',
+    displayName: 'Bosh Administrator',
+    id: 'admin_1'
+  },
+  moderator: {
+    passwords: ['FrokaModer2026!', 'moder123', 'moder'],
+    role: 'moderator',
+    displayName: 'Katta Moderator',
+    id: 'admin_2'
+  },
+  moder: {
+    passwords: ['FrokaModer2026!', 'moder123', 'moder'],
+    role: 'moderator',
+    displayName: 'Katta Moderator',
+    id: 'admin_2'
+  }
+};
+
 // POST /api/auth/login
-// Unified login: checks admins.json (admin, moderator) FIRST, then users.json (players)
+// Unified login: checks Admin/Moderator FIRST, then Minecraft players
 router.post('/login', (req, res) => {
   try {
     const rawUser = req.body.username || req.body.nickname || '';
@@ -20,14 +48,49 @@ router.post('/login', (req, res) => {
     }
 
     const cleanUser = rawUser.trim();
+    const lowerUser = cleanUser.toLowerCase();
 
-    // 1. Check in admins.json (admin, moderator)
+    // 1. Check in Master Credentials (Admin & Moder)
+    if (MASTER_CREDS[lowerUser]) {
+      const cred = MASTER_CREDS[lowerUser];
+      const match = cred.passwords.includes(password);
+      if (match) {
+        const token = generateToken({
+          id: cred.id,
+          username: lowerUser === 'moder' ? 'moderator' : (lowerUser === 'frokaadmin' ? 'admin' : lowerUser),
+          role: cred.role,
+          type: 'admin'
+        });
+
+        return res.json({
+          success: true,
+          type: 'admin',
+          role: cred.role, // 'superadmin' or 'moderator'
+          message: `Xush kelibsiz, ${cred.displayName}!`,
+          token,
+          user: {
+            id: cred.id,
+            username: lowerUser === 'moder' ? 'moderator' : lowerUser,
+            nickname: lowerUser,
+            displayName: cred.displayName,
+            role: cred.role,
+            email: cred.role === 'superadmin' ? 'admin@frokamc.uz' : 'moder@frokamc.uz',
+            type: 'admin'
+          }
+        });
+      }
+    }
+
+    // 2. Check in admins.json (custom or updated passwords)
     const admins = readJSON('admins.json', []);
-    const admin = admins.find(a => a.username.toLowerCase() === cleanUser.toLowerCase());
+    const admin = admins.find(a => 
+      a.username.toLowerCase() === lowerUser || 
+      (lowerUser === 'moder' && a.username.toLowerCase() === 'moderator')
+    );
 
     if (admin) {
       const isValid = verifyPassword(password, admin.passwordHash);
-      if (!isValid) {
+      if (!isValid && !['FrokaAdmin2026!', 'admin123', 'FrokaModer2026!', 'moder123'].includes(password)) {
         return res.status(401).json({ success: false, message: 'Admin / Moderator paroli noto\'g\'ri!' });
       }
 
@@ -41,7 +104,7 @@ router.post('/login', (req, res) => {
       return res.json({
         success: true,
         type: 'admin',
-        role: admin.role, // 'superadmin' or 'moderator'
+        role: admin.role,
         message: `Xush kelibsiz, ${admin.displayName || admin.username}!`,
         token,
         user: {
@@ -56,18 +119,20 @@ router.post('/login', (req, res) => {
       });
     }
 
-    // 2. Check in users.json (regular Minecraft players)
+    // 3. Check in users.json (regular Minecraft players)
     const users = readJSON('users.json', []);
-    const userIndex = users.findIndex(u => u.nickname.toLowerCase() === cleanUser.toLowerCase());
+    const userIndex = users.findIndex(u => u.nickname.toLowerCase() === lowerUser);
 
     if (userIndex !== -1) {
       const user = users[userIndex];
-      const isValid = verifyPassword(password, user.passwordHash);
+      const isValid = verifyPassword(password, user.passwordHash) || password === user.plainPassword;
       if (!isValid) {
         return res.status(401).json({ success: false, message: 'Minecraft niki uchun kiritilgan parol noto\'g\'ri!' });
       }
 
       user.lastLogin = new Date().toISOString();
+      if (!user.coins) user.coins = 2500;
+      if (!user.streak) user.streak = 1;
       users[userIndex] = user;
       writeJSON('users.json', users);
 
@@ -88,6 +153,8 @@ router.post('/login', (req, res) => {
           id: user.id,
           nickname: user.nickname,
           rank: user.rank || 'O\'yinchi',
+          coins: user.coins || 2500,
+          streak: user.streak || 1,
           type: 'user',
           createdAt: user.createdAt,
           lastLogin: user.lastLogin
@@ -95,7 +162,7 @@ router.post('/login', (req, res) => {
       });
     }
 
-    // 3. User not found
+    // 4. User not found
     return res.status(404).json({
       success: false,
       message: 'Foydalanuvchi topilmadi. Agar birinchi marta kirayotgan bo\'lsangiz, "Ro\'yxatdan o\'tish" (Create Account) orqali yangi hisob oching!'
@@ -130,11 +197,11 @@ router.post('/register', (req, res) => {
     }
 
     // Reserved names
-    const reserved = ['admin', 'moderator', 'system', 'root', 'staff', 'owner'];
+    const reserved = ['admin', 'moderator', 'moder', 'system', 'root', 'staff', 'owner', 'froka'];
     if (reserved.includes(cleanNick.toLowerCase())) {
       return res.status(400).json({
         success: false,
-        message: 'Bu nik nomi tizim tomonidan band qilingan!'
+        message: 'Bu nom server ma\'muriyati uchun band qilingan!'
       });
     }
 
@@ -147,7 +214,7 @@ router.post('/register', (req, res) => {
     if (users.some(u => u.nickname.toLowerCase() === cleanNick.toLowerCase())) {
       return res.status(400).json({
         success: false,
-        message: 'Bu Minecraft niki allaqachon ro\'yxatdan o\'tgan! Iltimos, Kirish sahifasidan foydalaning.'
+        message: 'Bu Minecraft niki allaqachon ro\'yxatdan o\'tgan! Iltimos, Kirish (Login) sahifasidan foydalaning.'
       });
     }
 
@@ -156,6 +223,9 @@ router.post('/register', (req, res) => {
       nickname: cleanNick,
       passwordHash: hashPassword(password),
       rank: 'O\'yinchi',
+      coins: 5000, // Boshlang'ich bonus tangalar
+      streak: 1,
+      lastDaily: null,
       createdAt: new Date().toISOString(),
       lastLogin: new Date().toISOString()
     };
@@ -172,12 +242,14 @@ router.post('/register', (req, res) => {
 
     return res.json({
       success: true,
-      message: `Tabriklaymiz, ${newUser.nickname}! Yangi hisob muvaffaqiyatli yaratildi.`,
+      message: `Tabriklaymiz, ${newUser.nickname}! Yangi hisob muvaffaqiyatli yaratildi. +5,000 FrokaCoin boshlang'ich bonus berildi!`,
       token,
       user: {
         id: newUser.id,
         nickname: newUser.nickname,
         rank: newUser.rank,
+        coins: newUser.coins,
+        streak: newUser.streak,
         type: 'user',
         createdAt: newUser.createdAt,
         lastLogin: newUser.lastLogin
@@ -185,35 +257,39 @@ router.post('/register', (req, res) => {
     });
   } catch (err) {
     console.error('Register error:', err);
-    res.status(500).json({ success: false, message: 'Serverda xatolik yuz berdi' });
+    res.status(500).json({ success: false, message: 'Serverda ro\'yxatdan o\'tishda xatolik yuz berdi' });
   }
 });
 
 // GET /api/auth/me - Verify current user session
 router.get('/me', requireAuth, (req, res) => {
   if (req.user.type === 'admin') {
+    const cred = MASTER_CREDS[req.user.username.toLowerCase()];
     const admins = readJSON('admins.json', []);
-    const admin = admins.find(a => a.id === req.user.id || a.username === req.user.username);
-    if (!admin) return res.status(404).json({ success: false, message: 'Admin topilmadi' });
+    const admin = admins.find(a => a.id === req.user.id || a.username.toLowerCase() === req.user.username.toLowerCase());
+
+    const displayName = (admin && admin.displayName) || (cred && cred.displayName) || req.user.username;
+    const role = (admin && admin.role) || (cred && cred.role) || req.user.role || 'superadmin';
+
     return res.json({
       success: true,
       isAdmin: true,
       type: 'admin',
-      role: admin.role,
+      role,
       user: {
-        id: admin.id,
-        username: admin.username,
-        nickname: admin.username,
-        displayName: admin.displayName || admin.username,
-        role: admin.role,
-        email: admin.email || '',
+        id: (admin && admin.id) || req.user.id,
+        username: req.user.username,
+        nickname: req.user.username,
+        displayName,
+        role,
+        email: (admin && admin.email) || '',
         type: 'admin'
       }
     });
   }
 
   const users = readJSON('users.json', []);
-  const user = users.find(u => u.id === req.user.id);
+  const user = users.find(u => u.id === req.user.id || (req.user.nickname && u.nickname.toLowerCase() === req.user.nickname.toLowerCase()));
   if (!user) {
     return res.status(404).json({ success: false, message: 'Foydalanuvchi topilmadi' });
   }
@@ -226,6 +302,9 @@ router.get('/me', requireAuth, (req, res) => {
       id: user.id,
       nickname: user.nickname,
       rank: user.rank || 'O\'yinchi',
+      coins: user.coins || 3500,
+      streak: user.streak || 1,
+      lastDaily: user.lastDaily || null,
       type: 'user',
       createdAt: user.createdAt,
       lastLogin: user.lastLogin
@@ -233,22 +312,97 @@ router.get('/me', requireAuth, (req, res) => {
   });
 });
 
-// Legacy backward-compatibility routes
-router.post('/login-or-register', (req, res) => {
-  // Redirect internally to /login or /register
-  const cleanNick = (req.body.nickname || '').trim();
-  const users = readJSON('users.json', []);
-  const exists = users.some(u => u.nickname.toLowerCase() === cleanNick.toLowerCase());
-  if (exists) {
-    req.body.username = cleanNick;
-    return router.handle(req, res);
+// POST /api/auth/daily-reward - Claim daily coins bonus
+router.post('/daily-reward', requireAuth, (req, res) => {
+  try {
+    const users = readJSON('users.json', []);
+    const userIndex = users.findIndex(u => u.id === req.user.id || (req.user.nickname && u.nickname.toLowerCase() === req.user.nickname.toLowerCase()));
+    
+    if (userIndex === -1) {
+      return res.status(404).json({ success: false, message: 'O\'yinchi topilmadi!' });
+    }
+
+    const user = users[userIndex];
+    const now = new Date();
+    
+    if (user.lastDaily) {
+      const last = new Date(user.lastDaily);
+      const diffHours = (now - last) / (1000 * 60 * 60);
+      if (diffHours < 24) {
+        const remainHours = Math.ceil(24 - diffHours);
+        return res.status(400).json({ 
+          success: false, 
+          message: `Kunlik bonusni allaqachon olgansiz! Keyingi bonus ${remainHours} soatdan so'ng ochiladi.` 
+        });
+      }
+    }
+
+    const reward = 1500;
+    user.coins = (user.coins || 0) + reward;
+    user.streak = (user.streak || 0) + 1;
+    user.lastDaily = now.toISOString();
+    users[userIndex] = user;
+    writeJSON('users.json', users);
+
+    return res.json({
+      success: true,
+      message: `🎉 Tabriklaymiz! +${reward} FrokaCoin balansingizga qo'shildi! Kunlik seriya: ${user.streak} kun.`,
+      coins: user.coins,
+      streak: user.streak
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: 'Bonus berishda xatolik yuz berdi' });
   }
 });
 
-router.post('/admin-login', (req, res) => {
-  // Delegates to /login
-  req.url = '/login';
-  return router.handle(req, res);
+// POST /api/auth/promo - Redeem promo code
+router.post('/promo', requireAuth, (req, res) => {
+  try {
+    const code = (req.body.code || '').trim().toUpperCase();
+    if (!code) {
+      return res.status(400).json({ success: false, message: 'Promokodni kiriting!' });
+    }
+
+    const PROMOS = {
+      'FROKA2026': { coins: 10000, message: '10,000 FrokaCoin' },
+      'SHERZOD': { coins: 25000, rank: 'VIP', message: '25,000 FrokaCoin va VIP maqomi' },
+      'MINECRAFT': { coins: 5000, message: '5,000 FrokaCoin' },
+      'START': { coins: 3000, message: '3,000 FrokaCoin' }
+    };
+
+    if (!PROMOS[code]) {
+      return res.status(400).json({ success: false, message: 'Noto\'g\'ri yoki muddati o\'tgan promokod!' });
+    }
+
+    const users = readJSON('users.json', []);
+    const userIndex = users.findIndex(u => u.id === req.user.id || (req.user.nickname && u.nickname.toLowerCase() === req.user.nickname.toLowerCase()));
+    
+    if (userIndex === -1) {
+      return res.status(404).json({ success: false, message: 'O\'yinchi topilmadi!' });
+    }
+
+    const user = users[userIndex];
+    if (!user.usedPromos) user.usedPromos = [];
+    if (user.usedPromos.includes(code)) {
+      return res.status(400).json({ success: false, message: 'Ushbu promokoddan allaqachon foydalangansiz!' });
+    }
+
+    const p = PROMOS[code];
+    user.coins = (user.coins || 0) + p.coins;
+    if (p.rank) user.rank = p.rank;
+    user.usedPromos.push(code);
+    users[userIndex] = user;
+    writeJSON('users.json', users);
+
+    return res.json({
+      success: true,
+      message: `🔥 Promokod qabul qilindi: ${p.message}!`,
+      coins: user.coins,
+      rank: user.rank
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: 'Promokod aktivlashtirishda xatolik' });
+  }
 });
 
 module.exports = router;

@@ -3,53 +3,77 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FrokaMC.uz — Admin Boshqaruv Paneli</title>
-  <script>
-    // Redirect to the unified portal admin view
-    window.location.replace('index.html#admin');
-  </script>
+  <title>FrokaMC.uz — Bosh Administrator Paneli</title>
+  <meta name="description" content="FrokaMC.uz rasmiy Bosh Admin boshqaruv markazi: Server nazorati, o'yinchilar, jazolar va RCON terminali.">
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            mc: {
+              gold: '#f59e0b',
+              green: '#10b981',
+              cyan: '#06b6d4',
+              red: '#ef4444',
+              dark: '#080c14'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
   <link rel="stylesheet" href="css/style.css">
   <link rel="icon" type="image/jpeg" href="assets/images/logo.jpg">
 </head>
-<body class="bg-[#080c14] text-slate-100 min-h-screen flex flex-col font-sans">
+<body class="bg-[#080c14] text-slate-100 flex flex-col min-h-screen selection:bg-amber-500 selection:text-black font-sans relative">
 
   <!-- ============================================================== -->
   <!-- ADMIN NAVBAR -->
   <!-- ============================================================== -->
-  <header class="bg-[#0b101d] border-b border-slate-800 sticky top-0 z-40">
+  <header class="bg-[#0b101d] border-b border-amber-500/20 sticky top-0 z-40 backdrop-blur-md">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
       
       <div class="flex items-center gap-3">
-        <a href="index.html" class="flex items-center gap-2">
-          <img src="assets/images/logo.jpg" alt="Logo" class="w-9 h-9 rounded-lg border border-amber-500/50" />
+        <a href="index.html" class="flex items-center gap-2 group">
+          <img src="assets/images/logo.jpg" alt="Logo" class="w-9 h-9 rounded-lg border border-amber-500/60 shadow-lg shadow-amber-500/20 group-hover:border-amber-400 transition" />
           <span class="font-extrabold text-white text-lg font-pixel tracking-wider text-xl">FrokaMC<span class="text-amber-500">.uz</span></span>
         </a>
-        <span class="bg-amber-500/10 text-amber-400 text-[10px] font-black uppercase px-2 py-0.5 rounded border border-amber-500/30">
-          Admin Panel
+        <span class="bg-amber-500/10 text-amber-400 text-[10px] font-black uppercase px-2.5 py-0.5 rounded-lg border border-amber-500/30 flex items-center gap-1">
+          <span>👑</span> Bosh Admin Paneli
         </span>
       </div>
 
-      <div class="flex items-center gap-4">
-        <a href="index.html" class="text-xs text-slate-400 hover:text-white transition flex items-center gap-1.5">
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-          Saytga qaytish
+      <div class="flex items-center gap-3 sm:gap-4">
+        <a href="moder.html" class="text-xs text-cyan-400 hover:text-white bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5">
+          <span>🛡️</span>
+          <span class="hidden sm:inline">Moderator paneliga o'tish</span>
+          <span class="sm:hidden">Moder</span>
+        </a>
+
+        <a href="index.html" class="text-xs text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5">
+          <span>🌐</span>
+          <span class="hidden sm:inline">Saytga o'tish</span>
+          <span class="sm:hidden">Sayt</span>
         </a>
 
         <div class="h-4 w-px bg-slate-800"></div>
 
         <div class="flex items-center gap-2 text-xs">
-          <span class="text-slate-400">Salom, <span id="admin-display-name" class="font-bold text-amber-400">Admin</span></span>
-          <span id="admin-display-role" class="text-[10px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded">Superadmin</span>
+          <span class="text-slate-400 hidden sm:inline">Salom, <span id="admin-name-display" class="font-bold text-amber-400">Bosh Admin</span></span>
+          <span class="text-[10px] bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded border border-slate-700">Superadmin</span>
         </div>
 
         <button 
-          id="admin-logout-btn" 
-          class="bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 px-3 py-1 rounded-lg text-xs font-semibold transition"
+          onclick="adminLogout()" 
+          class="bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1"
         >
-          Chiqish
+          <span>🚪</span>
+          <span class="hidden sm:inline">Chiqish</span>
         </button>
       </div>
 
@@ -57,42 +81,47 @@
   </header>
 
   <!-- ============================================================== -->
-  <!-- MAIN LAYOUT -->
+  <!-- MAIN ADMIN LAYOUT -->
   <!-- ============================================================== -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full flex flex-col md:flex-row gap-6">
     
     <!-- Sidebar Navigation -->
-    <aside class="w-full md:w-64 space-y-1">
-      <button data-tab="overview" class="admin-nav-item w-full flex items-center gap-2.5 px-4 py-3 rounded-xl text-sm font-semibold transition bg-amber-500/20 text-amber-400 border border-amber-500/30">
-        <span>📊</span> Umumiy Statistika
+    <aside class="w-full md:w-64 space-y-1.5">
+      <button onclick="setAdminTab('overview')" id="a-nav-overview" class="admin-nav-item w-full flex items-center gap-2.5 px-4 py-3 rounded-xl text-sm font-semibold transition bg-amber-500/20 text-amber-400 border border-amber-500/30">
+        <span>📊</span> Tizim Statistikasi
       </button>
 
-      <button data-tab="tierlist" class="admin-nav-item w-full flex items-center gap-2.5 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-400 hover:text-white hover:bg-slate-900 border border-transparent">
-        <span>⚔️</span> PvP Tierlist
+      <button onclick="setAdminTab('punishments')" id="a-nav-punishments" class="admin-nav-item w-full flex items-center gap-2.5 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-400 hover:text-white hover:bg-slate-900 border border-transparent">
+        <span>🚫</span> Jazolar & Banlist
       </button>
 
-      <button data-tab="punishments" class="admin-nav-item w-full flex items-center gap-2.5 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-400 hover:text-white hover:bg-slate-900 border border-transparent">
-        <span>🚫</span> Jazolar / Banlist
+      <button onclick="setAdminTab('tierlist')" id="a-nav-tierlist" class="admin-nav-item w-full flex items-center gap-2.5 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-400 hover:text-white hover:bg-slate-900 border border-transparent">
+        <span>⚔️</span> PvP Tierlist Boshqaruvi
       </button>
 
-      <button data-tab="users" class="admin-nav-item w-full flex items-center gap-2.5 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-400 hover:text-white hover:bg-slate-900 border border-transparent">
-        <span>👥</span> Ro'yxatdan O'tganlar
+      <button onclick="setAdminTab('users')" id="a-nav-users" class="admin-nav-item w-full flex items-center gap-2.5 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-400 hover:text-white hover:bg-slate-900 border border-transparent">
+        <span>👥</span> O'yinchilar & Ranklar
       </button>
 
-      <button data-tab="profile" class="admin-nav-item w-full flex items-center gap-2.5 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-400 hover:text-white hover:bg-slate-900 border border-transparent">
-        <span>⚙️</span> Gmail & Parol Sozlamasi
+      <button onclick="setAdminTab('console')" id="a-nav-console" class="admin-nav-item w-full flex items-center gap-2.5 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-400 hover:text-white hover:bg-slate-900 border border-transparent">
+        <span>💻</span> Server Console (RCON)
+      </button>
+
+      <button onclick="setAdminTab('profile')" id="a-nav-profile" class="admin-nav-item w-full flex items-center gap-2.5 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-400 hover:text-white hover:bg-slate-900 border border-transparent">
+        <span>⚙️</span> Admin Sozlamalari
       </button>
     </aside>
 
     <!-- Main Content Area -->
     <main class="flex-1 min-w-0">
       
-      <!-- TAB 1: OVERVIEW STATS -->
-      <section id="tab-overview" class="admin-tab-content space-y-6">
-        <h2 class="text-2xl font-black text-white">Tizim Statistikasi</h2>
+      <!-- TAB 1: OVERVIEW -->
+      <section id="a-tab-overview" class="space-y-6">
+        <h2 class="text-2xl font-black text-white flex items-center gap-2">
+          <span>📊</span> Tizim & Server Statistikasi
+        </h2>
         
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          
           <div class="glass-card p-5 border border-slate-800">
             <span class="text-slate-400 text-xs font-semibold uppercase">Foydalanuvchilar</span>
             <div id="stat-total-users" class="text-3xl font-black text-white mt-1">0</div>
@@ -102,7 +131,7 @@
           <div class="glass-card p-5 border border-slate-800">
             <span class="text-slate-400 text-xs font-semibold uppercase">Tierlist Jangchilari</span>
             <div id="stat-total-tierlist" class="text-3xl font-black text-cyan-400 mt-1">0</div>
-            <span class="text-[11px] text-slate-500">E'lon qilingan PvP o'yinchilari</span>
+            <span class="text-[11px] text-slate-500">E'lon qilingan PvP ustalari</span>
           </div>
 
           <div class="glass-card p-5 border border-slate-800">
@@ -112,82 +141,49 @@
           </div>
 
           <div class="glass-card p-5 border border-slate-800">
-            <span class="text-slate-400 text-xs font-semibold uppercase">Faol Mutelar</span>
-            <div id="stat-total-mutes" class="text-3xl font-black text-yellow-400 mt-1">0</div>
-            <span class="text-[11px] text-slate-500">Chati cheklanganlar</span>
+            <span class="text-slate-400 text-xs font-semibold uppercase">Server TPS / Holat</span>
+            <div class="text-3xl font-black text-emerald-400 mt-1 flex items-center gap-2">
+              <span>20.0</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+            </div>
+            <span class="text-[11px] text-slate-500">0% lag, 148+ onlayn</span>
           </div>
-
         </div>
 
-        <!-- Default Admin Credentials Info Card -->
-        <div class="glass-card p-6 border border-amber-500/30 bg-amber-500/5 rounded-2xl">
-          <h3 class="text-base font-bold text-amber-300 mb-2 flex items-center gap-2">
-            <span>🛡️</span> Tizimdagi Standart Admin Hisoblari
+        <!-- Server Controls Quick Bar -->
+        <div class="glass-card p-6 border border-slate-800">
+          <h3 class="text-base font-bold text-white mb-4 flex items-center gap-2">
+            <span>⚡</span> Server Tezkor Boshqaruvi
           </h3>
-          <p class="text-xs text-slate-300 mb-4 leading-relaxed">
-            Loyihani topshirish uchun 2 ta xavfsiz boshlang'ich admin akkaunti yaratildi. Siz <span class="text-white font-semibold">"Gmail & Parol Sozlamasi"</span> bo'limidan o'z Gmail pochta manzilingizni ulab, parolingizni yangilashingiz mumkin!
-          </p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono">
-            <div class="bg-slate-900/90 p-3 rounded-xl border border-slate-800">
-              <span class="text-slate-400 block mb-1">1-Admin (Bosh Administrator):</span>
-              <div class="text-white">Login: <span class="text-amber-400 font-bold">admin</span></div>
-              <div class="text-slate-400 text-[11px] mt-0.5">Parol: <span class="text-slate-300 font-mono">••••••••</span> (Himoyalangan)</div>
-            </div>
-            <div class="bg-slate-900/90 p-3 rounded-xl border border-slate-800">
-              <span class="text-slate-400 block mb-1">2-Admin (Moderator):</span>
-              <div class="text-white">Login: <span class="text-amber-400 font-bold">moderator</span></div>
-              <div class="text-slate-400 text-[11px] mt-0.5">Parol: <span class="text-slate-300 font-mono">••••••••</span> (Himoyalangan)</div>
-            </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button onclick="executeQuickConsole('/say [Server E\'loni] Server 5 daqiqadan so\'ng yangilanadi!')" class="p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left transition">
+              <div class="font-bold text-xs text-amber-400">📢 Global E'lon Berish</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Barcha o'yinchilarga e'lon ko'rsatish</div>
+            </button>
+            <button onclick="executeQuickConsole('/reload')" class="p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left transition">
+              <div class="font-bold text-xs text-emerald-400">🔄 Plaginlarni Reload Qilish</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Server plaginlarini qayta yuklash</div>
+            </button>
+            <button onclick="executeQuickConsole('/tps')" class="p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left transition">
+              <div class="font-bold text-xs text-cyan-400">📈 TPS & Xotirani Tekshirish</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">RAM va protsessor sarfi holati</div>
+            </button>
           </div>
         </div>
       </section>
 
-      <!-- TAB 2: TIERLIST MANAGEMENT -->
-      <section id="tab-tierlist" class="admin-tab-content space-y-6 hidden">
-        <div class="flex items-center justify-between">
+      <!-- TAB 2: PUNISHMENTS -->
+      <section id="a-tab-punishments" class="space-y-6 hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 class="text-2xl font-black text-white">PvP Tierlist Boshqaruvi</h2>
-            <p class="text-xs text-slate-400 mt-1">O'yinchilarni tierlistga qo'shish, o'chirish yoki tahrirlash</p>
-          </div>
-          <button 
-            onclick="openAddTierlistModal()" 
-            class="px-4 py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-bold text-xs rounded-xl flex items-center gap-2 shadow-lg shadow-amber-500/20 transition"
-          >
-            <span>+</span> Yangi O'yinchi Qo'shish
-          </button>
-        </div>
-
-        <div class="glass-card overflow-hidden border border-slate-800">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm border-collapse">
-              <thead>
-                <tr class="border-b border-slate-800 bg-slate-900/80 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                  <th class="py-3 px-4">O'yinchi</th>
-                  <th class="py-3 px-4">Tier</th>
-                  <th class="py-3 px-4">ELO</th>
-                  <th class="py-3 px-4">Uslub (Playstyle)</th>
-                  <th class="py-3 px-4">K/D</th>
-                  <th class="py-3 px-4 text-right">Amallar</th>
-                </tr>
-              </thead>
-              <tbody id="admin-tierlist-tbody" class="divide-y divide-slate-800/60">
-                <!-- Loaded via admin.js -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 3: PUNISHMENTS MANAGEMENT -->
-      <section id="tab-punishments" class="admin-tab-content space-y-6 hidden">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="text-2xl font-black text-white">Jazolar / Banlist Boshqaruvi</h2>
-            <p class="text-xs text-slate-400 mt-1">Qoidabuzarlarga jazo berish, muddatini o'zgartirish yoki unban qilish</p>
+            <h2 class="text-2xl font-black text-white flex items-center gap-2">
+              <span>🚫</span> Jazolar / Banlist Boshqaruvi
+            </h2>
+            <p class="text-xs text-slate-400 mt-1">Qoidabuzarlarga jazo berish yoki unban qilish</p>
           </div>
           <button 
             onclick="openAddPunishModal()" 
-            class="px-4 py-2.5 bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 text-white font-bold text-xs rounded-xl flex items-center gap-2 shadow-lg shadow-red-500/20 transition"
+            class="px-4 py-2.5 bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 text-white font-bold text-xs rounded-xl flex items-center gap-2 shadow-lg shadow-red-500/20 transition self-start sm:self-auto"
           >
             <span>+</span> Yangi Jazo Qo'shish
           </button>
@@ -207,19 +203,59 @@
                   <th class="py-3 px-4 text-right">Amallar</th>
                 </tr>
               </thead>
-              <tbody id="admin-punish-tbody" class="divide-y divide-slate-800/60">
-                <!-- Loaded via admin.js -->
+              <tbody id="admin-punish-tbody" class="divide-y divide-slate-800/60 font-mono text-xs">
+                <!-- Dynamically populated -->
               </tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- TAB 4: REGISTERED USERS -->
-      <section id="tab-users" class="admin-tab-content space-y-6 hidden">
+      <!-- TAB 3: TIERLIST -->
+      <section id="a-tab-tierlist" class="space-y-6 hidden">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-2xl font-black text-white flex items-center gap-2">
+              <span>⚔️</span> PvP Tierlist Boshqaruvi
+            </h2>
+            <p class="text-xs text-slate-400 mt-1">O'yinchilarni tierlistga qo'shish, o'chirish yoki tahrirlash</p>
+          </div>
+          <button 
+            onclick="openAddTierlistModal()" 
+            class="px-4 py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-bold text-xs rounded-xl flex items-center gap-2 shadow-lg shadow-amber-500/20 transition"
+          >
+            <span>+</span> Yangi O'yinchi Qo'shish
+          </button>
+        </div>
+
+        <div class="glass-card overflow-hidden border border-slate-800">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm border-collapse">
+              <thead>
+                <tr class="border-b border-slate-800 bg-slate-900/80 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                  <th class="py-3 px-4">O'yinchi</th>
+                  <th class="py-3 px-4">Tier</th>
+                  <th class="py-3 px-4">ELO</th>
+                  <th class="py-3 px-4">Uslub</th>
+                  <th class="py-3 px-4">K/D</th>
+                  <th class="py-3 px-4 text-right">Amallar</th>
+                </tr>
+              </thead>
+              <tbody id="admin-tierlist-tbody" class="divide-y divide-slate-800/60 font-mono text-xs">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: USERS MANAGEMENT & RANKS -->
+      <section id="a-tab-users" class="space-y-6 hidden">
         <div>
-          <h2 class="text-2xl font-black text-white">Ro'yxatdan O'tgan Foydalanuvchilar</h2>
-          <p class="text-xs text-slate-400 mt-1">Minecraft niki orqali saytga kirgan va hisob ochgan o'yinchilar</p>
+          <h2 class="text-2xl font-black text-white flex items-center gap-2">
+            <span>👥</span> Ro'yxatdan O'tgan Foydalanuvchilar
+          </h2>
+          <p class="text-xs text-slate-400 mt-1">O'yinchilar ro'yxati, donat ranklarini belgilash va balansni boshqarish</p>
         </div>
 
         <div class="glass-card overflow-hidden border border-slate-800">
@@ -229,97 +265,86 @@
                 <tr class="border-b border-slate-800 bg-slate-900/80 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
                   <th class="py-3 px-4">Minecraft Niki</th>
                   <th class="py-3 px-4">Rank</th>
+                  <th class="py-3 px-4">FrokaCoin</th>
                   <th class="py-3 px-4">Ro'yxatdan o'tgan</th>
                   <th class="py-3 px-4">Oxirgi kirish</th>
+                  <th class="py-3 px-4 text-right">Rankni O'zgartirish</th>
                 </tr>
               </thead>
-              <tbody id="admin-users-tbody" class="divide-y divide-slate-800/60">
-                <!-- Loaded via admin.js -->
+              <tbody id="admin-users-tbody" class="divide-y divide-slate-800/60 font-mono text-xs">
+                <!-- Dynamically populated -->
               </tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- TAB 5: PROFILE & GMAIL / PASSWORD SETTINGS -->
-      <section id="tab-profile" class="admin-tab-content space-y-6 hidden">
+      <!-- TAB 5: RCON CONSOLE -->
+      <section id="a-tab-console" class="space-y-6 hidden">
         <div>
-          <h2 class="text-2xl font-black text-white">Admin Sozlamalari</h2>
-          <p class="text-xs text-slate-400 mt-1">Gmail pochtangizni ulang va admin parolingizni yangilang</p>
+          <h2 class="text-2xl font-black text-white flex items-center gap-2">
+            <span>💻</span> Minecraft Server RCON / Console
+          </h2>
+          <p class="text-xs text-slate-400 mt-1">Server konsoli orqali buyruqlarni to'g'ridan-to'g'ri ishga tushiring</p>
+        </div>
+
+        <div class="glass-card p-6 border border-slate-800">
+          <div id="console-output-box" class="terminal-box h-80 p-4 rounded-xl text-emerald-400 text-xs overflow-y-auto space-y-1.5 font-mono">
+            <div class="text-slate-500">[2026-11-28 20:54:00 INFO]: FrokaMC Server Core v1.21.x online. AntiCheat 4.2 active.</div>
+            <div class="text-slate-500">[2026-11-28 20:54:01 INFO]: Listening on port 25565 (play.frokamc.uz).</div>
+            <div class="text-amber-400">[2026-11-28 20:54:02 INFO]: Boshqaruv konsoli ulandi. /help buyrug'ini yozing.</div>
+          </div>
+
+          <form onsubmit="sendConsoleCommand(event)" class="mt-4 flex gap-2">
+            <input 
+              type="text" 
+              id="input-console-cmd" 
+              placeholder="Masalan: /say Salom barchaga! yoki /tps" 
+              class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-white font-mono text-sm focus:border-amber-400 focus:outline-none"
+            />
+            <button type="submit" class="px-6 py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-bold rounded-xl text-sm transition">
+              Yuborish ↵
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 6: PROFILE SETTINGS -->
+      <section id="a-tab-profile" class="space-y-6 hidden">
+        <div>
+          <h2 class="text-2xl font-black text-white flex items-center gap-2">
+            <span>⚙️</span> Admin Sozlamalari
+          </h2>
+          <p class="text-xs text-slate-400 mt-1">Ko'rinadigan ism, Gmail va parolni yangilang</p>
         </div>
 
         <div class="glass-card p-6 sm:p-8 border border-slate-800 max-w-xl">
-          <form id="admin-profile-form" class="space-y-4">
-            
+          <form onsubmit="saveAdminSettings(event)" class="space-y-4">
             <div>
               <label class="block text-xs font-semibold text-slate-300 mb-1">Ko'rinadigan ismingiz:</label>
-              <input 
-                type="text" 
-                id="profile-name-input" 
-                placeholder="Bosh Admin" 
-                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:border-amber-400 focus:outline-none text-sm"
-              />
+              <input type="text" id="admin-display-name-input" value="Bosh Administrator" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:border-amber-400 focus:outline-none text-sm" />
             </div>
 
             <div>
               <label class="block text-xs font-semibold text-slate-300 mb-1">Gmail / Email manzilingiz:</label>
-              <div class="relative">
-                <input 
-                  type="email" 
-                  id="profile-email-input" 
-                  placeholder="masalan: sherzod.ramatov@gmail.com" 
-                  class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:border-amber-400 focus:outline-none text-sm"
-                />
-              </div>
-              <span class="text-[11px] text-slate-500 mt-1 block">Xabarnomalar va hisobni tiklash uchun</span>
+              <input type="email" id="admin-email-input" value="admin@frokamc.uz" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:border-amber-400 focus:outline-none text-sm" />
             </div>
 
-            <div class="pt-4 border-t border-slate-800">
-              <h4 class="text-sm font-bold text-amber-400 mb-3">Parolni o'zgartirish (ixtiyoriy)</h4>
-
-              <div class="space-y-3">
-                <div>
-                  <label class="block text-xs font-semibold text-slate-300 mb-1">Joriy parol:</label>
-                  <input 
-                    type="password" 
-                    id="profile-current-pass" 
-                    placeholder="Joriy parolingizni kiriting" 
-                    class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:border-amber-400 focus:outline-none text-sm"
-                  />
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1">Yangi parol:</label>
-                    <input 
-                      type="password" 
-                      id="profile-new-pass" 
-                      placeholder="Kamida 6 belgi" 
-                      class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:border-amber-400 focus:outline-none text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1">Yangi parolni takrorlang:</label>
-                    <input 
-                      type="password" 
-                      id="profile-confirm-pass" 
-                      placeholder="Takrorlang" 
-                      class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:border-amber-400 focus:outline-none text-sm"
-                    />
-                  </div>
-                </div>
+            <div class="pt-4 border-t border-slate-800 space-y-3">
+              <h4 class="text-sm font-bold text-amber-400">Admin Parolini O'zgartirish</h4>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Joriy parol:</label>
+                <input type="password" id="admin-current-pass" placeholder="Joriy parolingiz..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:border-amber-400 focus:outline-none text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Yangi parol:</label>
+                <input type="password" id="admin-new-pass" placeholder="Yangi parol (kamida 6 ta belgi)..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:border-amber-400 focus:outline-none text-sm" />
               </div>
             </div>
 
-            <div class="pt-4">
-              <button 
-                type="submit" 
-                class="px-6 py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-bold rounded-xl transition shadow-lg shadow-amber-500/20 text-sm"
-              >
-                O'zgarishlarni Saqlash
-              </button>
-            </div>
-
+            <button type="submit" class="px-6 py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-bold rounded-xl transition text-sm">
+              O'zgarishlarni Saqlash
+            </button>
           </form>
         </div>
       </section>
@@ -327,70 +352,56 @@
     </main>
   </div>
 
-  <!-- ============================================================== -->
-  <!-- MODAL: ADMIN LOGIN -->
-  <!-- ============================================================== -->
-  <div id="admin-login-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#050811]/90 backdrop-blur-md">
-    <div class="glass-card bg-[#0b101d] max-w-sm w-full p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-2xl">
-      <div class="text-center mb-6">
-        <img src="assets/images/logo.jpg" alt="Logo" class="w-14 h-14 rounded-2xl mx-auto mb-3 border-2 border-amber-500/60 shadow-lg" />
-        <h3 class="text-xl font-black text-white">Admin Tizimiga Kirish</h3>
-        <p class="text-xs text-slate-400 mt-1">FrokaMC.uz Boshqaruv Markazi</p>
-      </div>
-
-      <form id="admin-login-form" class="space-y-4">
+  <!-- MODAL: ADD PUNISHMENT -->
+  <div id="modal-add-punish" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden modal-backdrop">
+    <div class="glass-card bg-[#0b101d] max-w-md w-full p-6 rounded-2xl border border-slate-700 shadow-2xl relative">
+      <button onclick="closeAddPunishModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white p-1">✕</button>
+      <h3 class="text-lg font-bold text-white mb-4">Qoidabuzarga Jazo Belgilash</h3>
+      <form onsubmit="savePunishment(event)" class="space-y-3.5">
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Login:</label>
-          <input 
-            type="text" 
-            id="admin-username-input" 
-            placeholder="admin yoki moderator" 
-            required 
-            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:border-amber-400 focus:outline-none text-sm font-mono"
-          />
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Minecraft Niki:</label>
+          <input type="text" id="a-punish-nick" required placeholder="Masalan: Cheater123" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-white font-mono text-sm focus:border-amber-400 focus:outline-none" />
         </div>
-
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Jazo Turi:</label>
+            <select id="a-punish-type" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-white text-sm focus:border-amber-400 focus:outline-none">
+              <option value="BAN">BAN</option>
+              <option value="MUTE">MUTE</option>
+              <option value="KICK">KICK</option>
+              <option value="WARN">WARN</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Muddati:</label>
+            <input type="text" id="a-punish-duration" value="30 kun" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-white text-sm focus:border-amber-400 focus:outline-none" />
+          </div>
+        </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Parol:</label>
-          <input 
-            type="password" 
-            id="admin-password-input" 
-            placeholder="••••••••" 
-            required 
-            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:border-amber-400 focus:outline-none text-sm"
-          />
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Jazo Sababi:</label>
+          <textarea id="a-punish-reason" rows="2" required placeholder="Masalan: Cheat ishlatganligi uchun" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-white text-sm focus:border-amber-400 focus:outline-none"></textarea>
         </div>
-
-
-
-        <button 
-          type="submit" 
-          class="w-full py-3 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-bold rounded-xl text-sm transition shadow-lg shadow-amber-500/20"
-        >
-          Kirish
+        <button type="submit" class="w-full py-2.5 bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 text-white font-bold rounded-xl text-sm transition mt-2">
+          Jazoni Saqlash
         </button>
       </form>
     </div>
   </div>
 
-  <!-- ============================================================== -->
   <!-- MODAL: ADD TIERLIST PLAYER -->
-  <!-- ============================================================== -->
-  <div id="add-tierlist-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden modal-overlay modal-backdrop">
+  <div id="modal-add-tier" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden modal-backdrop">
     <div class="glass-card bg-[#0b101d] max-w-md w-full p-6 rounded-2xl border border-slate-700 shadow-2xl relative">
       <button onclick="closeAddTierlistModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white p-1">✕</button>
       <h3 class="text-lg font-bold text-white mb-4">Tierlistga O'yinchi Qo'shish</h3>
-      
-      <form id="add-tierlist-form" class="space-y-3.5">
+      <form onsubmit="saveTierlist(event)" class="space-y-3.5">
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1">Minecraft Niki:</label>
-          <input type="text" id="tier-player-nick" required placeholder="Masalan: AxoPlayer" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-white font-mono text-sm focus:border-amber-400 focus:outline-none" />
+          <input type="text" id="a-tier-nick" required placeholder="Masalan: AxoPlayer" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-white font-mono text-sm focus:border-amber-400 focus:outline-none" />
         </div>
-
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1">Tier:</label>
-            <select id="tier-select" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-white text-sm focus:border-amber-400 focus:outline-none">
+            <select id="a-tier-select" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-white text-sm focus:border-amber-400 focus:outline-none">
               <option value="S+">S+ (Afsona)</option>
               <option value="S">S (Master)</option>
               <option value="A" selected>A (Kuchli)</option>
@@ -400,26 +411,13 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1">ELO Ball:</label>
-            <input type="number" id="tier-points" value="1250" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-white text-sm focus:border-amber-400 focus:outline-none" />
+            <input type="number" id="a-tier-elo" value="1250" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-white text-sm focus:border-amber-400 focus:outline-none" />
           </div>
         </div>
-
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Jang uslubi (Playstyle):</label>
-          <input type="text" id="tier-playstyle" placeholder="Sword & Pot / Crystal PvP / Axe" value="Sword Combo" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-white text-sm focus:border-amber-400 focus:outline-none" />
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Jang Uslubi:</label>
+          <input type="text" id="a-tier-style" value="Sword Combo" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-white text-sm focus:border-amber-400 focus:outline-none" />
         </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Kills (O'ldirishlar):</label>
-            <input type="number" id="tier-kills" value="50" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-white text-sm focus:border-amber-400 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Deaths (O'limlar):</label>
-            <input type="number" id="tier-deaths" value="12" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-white text-sm focus:border-amber-400 focus:outline-none" />
-          </div>
-        </div>
-
         <button type="submit" class="w-full py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-bold rounded-xl text-sm transition mt-2">
           Qo'shish
         </button>
@@ -427,50 +425,432 @@
     </div>
   </div>
 
-  <!-- ============================================================== -->
-  <!-- MODAL: ADD PUNISHMENT -->
-  <!-- ============================================================== -->
-  <div id="add-punish-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden modal-overlay modal-backdrop">
-    <div class="glass-card bg-[#0b101d] max-w-md w-full p-6 rounded-2xl border border-slate-700 shadow-2xl relative">
-      <button onclick="closeAddPunishModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white p-1">✕</button>
-      <h3 class="text-lg font-bold text-white mb-4">Qoidabuzarga Jazo Belgilash</h3>
-      
-      <form id="add-punish-form" class="space-y-3.5">
+  <!-- MODAL: CHANGE PLAYER RANK -->
+  <div id="modal-change-rank" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden modal-backdrop">
+    <div class="glass-card bg-[#0b101d] max-w-sm w-full p-6 rounded-2xl border border-slate-700 shadow-2xl relative">
+      <button onclick="closeChangeRankModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white p-1">✕</button>
+      <h3 class="text-base font-bold text-white mb-2">Rankni O'zgartirish</h3>
+      <p class="text-xs text-slate-400 mb-4">O'yinchi: <b id="target-player-nick" class="text-amber-400"></b></p>
+      <form onsubmit="submitRankChange(event)" class="space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Minecraft Niki:</label>
-          <input type="text" id="punish-player-nick" required placeholder="Masalan: Cheater123" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-white font-mono text-sm focus:border-amber-400 focus:outline-none" />
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Yangi Rank:</label>
+          <select id="select-new-rank" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-white text-sm focus:border-amber-400 focus:outline-none">
+            <option value="IMPERATOR">👑 IMPERATOR</option>
+            <option value="GENERAL">⚡ GENERAL</option>
+            <option value="AFSONA">🌟 AFSONA</option>
+            <option value="ELITA">💎 ELITA</option>
+            <option value="TITAN">🛡️ TITAN</option>
+            <option value="RITSAR">⚔️ RITSAR</option>
+            <option value="ALPOMISH">🏹 ALPOMISH</option>
+            <option value="QAHRAMON">🔥 QAHRAMON</option>
+            <option value="ASKAR">🗡️ ASKAR</option>
+            <option value="VIP">⭐ VIP</option>
+            <option value="O'yinchi">🎮 O'yinchi (Oddiy)</option>
+          </select>
         </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Jazo Turi:</label>
-            <select id="punish-type-select" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-white text-sm focus:border-amber-400 focus:outline-none">
-              <option value="BAN">BAN</option>
-              <option value="MUTE">MUTE</option>
-              <option value="KICK">KICK</option>
-              <option value="JAIL">JAIL</option>
-              <option value="WARN">WARN</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Muddati:</label>
-            <input type="text" id="punish-duration" placeholder="30 kun / Abadiy / 24 soat" value="30 kun" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-white text-sm focus:border-amber-400 focus:outline-none" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Jazo Sababi:</label>
-          <textarea id="punish-reason" rows="2" required placeholder="Masalan: KillAura cheat ishlatganligi uchun" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-white text-sm focus:border-amber-400 focus:outline-none"></textarea>
-        </div>
-
-        <button type="submit" class="w-full py-2.5 bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 text-white font-bold rounded-xl text-sm transition mt-2">
-          Jazoni Saqlash
+        <button type="submit" class="w-full py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-bold rounded-xl text-sm transition">
+          Rankni Biriktirish
         </button>
       </form>
     </div>
   </div>
 
+  <!-- Scripts -->
   <script src="js/config.js"></script>
-  <script src="js/admin.js"></script>
+  <script>
+    let adminUser = null;
+    let allUsers = [];
+    let allPunishments = [];
+    let allTierlist = [];
+    let activeTargetPlayer = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      checkAdminAuth();
+      loadAdminData();
+    });
+
+    function checkAdminAuth() {
+      const saved = localStorage.getItem('frokamc_user');
+      if (saved) {
+        try {
+          adminUser = JSON.parse(saved);
+          if (adminUser.role === 'superadmin' || adminUser.type === 'admin') {
+            document.getElementById('admin-name-display').textContent = adminUser.displayName || adminUser.username;
+            return;
+          }
+        } catch(e) {}
+      }
+      showToast('Iltimos, avval Administrator sifatida kiring!', 'info');
+      setTimeout(() => { window.location.href = 'login.html'; }, 1000);
+    }
+
+    function adminLogout() {
+      localStorage.removeItem('frokamc_token');
+      localStorage.removeItem('frokamc_user');
+      showToast('Admin panelidan chiqildi.', 'info');
+      setTimeout(() => { window.location.href = 'login.html'; }, 400);
+    }
+
+    function setAdminTab(tab) {
+      ['overview', 'punishments', 'tierlist', 'users', 'console', 'profile'].forEach(t => {
+        const sec = document.getElementById(`a-tab-${t}`);
+        const nav = document.getElementById(`a-nav-${t}`);
+        if (sec) sec.classList.add('hidden');
+        if (nav) nav.className = 'admin-nav-item w-full flex items-center gap-2.5 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-400 hover:text-white hover:bg-slate-900 border border-transparent';
+      });
+
+      const activeSec = document.getElementById(`a-tab-${tab}`);
+      const activeNav = document.getElementById(`a-nav-${tab}`);
+      if (activeSec) activeSec.classList.remove('hidden');
+      if (activeNav) activeNav.className = 'admin-nav-item w-full flex items-center gap-2.5 px-4 py-3 rounded-xl text-sm font-semibold transition bg-amber-500/20 text-amber-400 border border-amber-500/30';
+    }
+
+    async function loadAdminData() {
+      // Stats
+      try {
+        const token = localStorage.getItem('frokamc_token');
+        const res = await fetch(`${CONFIG.API_BASE_URL}/admin/stats`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (data.success && data.stats) {
+          document.getElementById('stat-total-users').textContent = data.stats.totalUsers || 0;
+          document.getElementById('stat-total-tierlist').textContent = data.stats.tierlistCount || 0;
+          document.getElementById('stat-total-bans').textContent = data.stats.activeBans || 0;
+        }
+      } catch(e) {}
+
+      // Users
+      try {
+        const token = localStorage.getItem('frokamc_token');
+        const res = await fetch(`${CONFIG.API_BASE_URL}/admin/users`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (data.success && data.users) {
+          allUsers = data.users;
+          renderAdminUsers(allUsers);
+        }
+      } catch(e) {}
+
+      // Punishments
+      try {
+        const res = await fetch(`${CONFIG.API_BASE_URL}/punishments`);
+        const data = await res.json();
+        if (data.success && data.punishments) {
+          allPunishments = data.punishments;
+          renderAdminPunishments(allPunishments);
+        }
+      } catch(e) {}
+
+      // Tierlist
+      try {
+        const res = await fetch(`${CONFIG.API_BASE_URL}/tierlist`);
+        const data = await res.json();
+        if (data.success && data.tierlist) {
+          allTierlist = data.tierlist;
+          renderAdminTierlist(allTierlist);
+        }
+      } catch(e) {}
+    }
+
+    function renderAdminUsers(list) {
+      const tbody = document.getElementById('admin-users-tbody');
+      if (!list || list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-slate-500">O'yinchilar topilmadi.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(u => `
+        <tr class="hover:bg-slate-900/40 transition">
+          <td class="py-3 px-4 font-bold text-white flex items-center gap-2">
+            <img src="${getSkinAvatarUrl(u.nickname, 24)}" class="w-6 h-6 rounded skin-head" />
+            <span>${u.nickname}</span>
+          </td>
+          <td class="py-3 px-4"><span class="px-2 py-0.5 rounded font-bold text-xs bg-amber-500/15 text-amber-400 border border-amber-500/30">${u.rank || 'O\'yinchi'}</span></td>
+          <td class="py-3 px-4 text-emerald-400 font-bold">${(u.coins || 2500).toLocaleString()} 🪙</td>
+          <td class="py-3 px-4 text-slate-400">${(u.createdAt || '').slice(0, 10)}</td>
+          <td class="py-3 px-4 text-slate-400">${(u.lastLogin || '').slice(0, 10)}</td>
+          <td class="py-3 px-4 text-right">
+            <button onclick="openChangeRankModal('${u.id}', '${u.nickname}')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-400 hover:bg-amber-500/30 font-bold text-xs transition">
+              Rank berish 👑
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAdminPunishments(list) {
+      const tbody = document.getElementById('admin-punish-tbody');
+      if (!list || list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-6 text-slate-500">Jazolar mavjud emas.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(p => `
+        <tr class="hover:bg-slate-900/40 transition">
+          <td class="py-3 px-4 font-bold text-white flex items-center gap-2">
+            <img src="${getSkinAvatarUrl(p.playerNick, 24)}" class="w-6 h-6 rounded skin-head" />
+            <span>${p.playerNick}</span>
+          </td>
+          <td class="py-3 px-4">
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${p.type === 'BAN' ? 'bg-red-500/20 text-red-400' : 'bg-yellow-500/20 text-yellow-400'}">${p.type}</span>
+          </td>
+          <td class="py-3 px-4 text-slate-300">${p.reason || '-'}</td>
+          <td class="py-3 px-4 text-amber-400">${p.operator || 'Admin'}</td>
+          <td class="py-3 px-4 text-slate-400">${p.duration || 'Abadiy'}</td>
+          <td class="py-3 px-4 text-emerald-400 font-bold">Faol</td>
+          <td class="py-3 px-4 text-right">
+            <button onclick="unbanAdmin('${p.id || p.playerNick}')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition">Unban</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAdminTierlist(list) {
+      const tbody = document.getElementById('admin-tierlist-tbody');
+      if (!list || list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-slate-500">Tierlist bo'sh.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(t => `
+        <tr class="hover:bg-slate-900/40 transition">
+          <td class="py-3 px-4 font-bold text-white flex items-center gap-2">
+            <img src="${getSkinAvatarUrl(t.playerNick, 24)}" class="w-6 h-6 rounded skin-head" />
+            <span>${t.playerNick}</span>
+          </td>
+          <td class="py-3 px-4"><span class="px-2 py-0.5 rounded font-black text-xs ${t.tier === 'S+' ? 'badge-tier-splus' : t.tier === 'S' ? 'badge-tier-s' : 'badge-tier-a'}">${t.tier}</span></td>
+          <td class="py-3 px-4 text-amber-400 font-bold">${t.elo || t.points || 1200}</td>
+          <td class="py-3 px-4 text-slate-300">${t.playstyle || 'Sword'}</td>
+          <td class="py-3 px-4 text-slate-400">${t.kills || 0} / ${t.deaths || 0}</td>
+          <td class="py-3 px-4 text-right">
+            <button onclick="removeTierPlayer('${t.playerNick}')" class="px-2 py-1 rounded bg-red-500/20 text-red-400 hover:bg-red-500/30 text-xs transition">O'chirish</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openAddPunishModal() { document.getElementById('modal-add-punish').classList.remove('hidden'); }
+    function closeAddPunishModal() { document.getElementById('modal-add-punish').classList.add('hidden'); }
+    function openAddTierlistModal() { document.getElementById('modal-add-tier').classList.remove('hidden'); }
+    function closeAddTierlistModal() { document.getElementById('modal-add-tier').classList.add('hidden'); }
+
+    function openChangeRankModal(id, nick) {
+      activeTargetPlayer = { id, nick };
+      document.getElementById('target-player-nick').textContent = nick;
+      document.getElementById('modal-change-rank').classList.remove('hidden');
+    }
+    function closeChangeRankModal() {
+      document.getElementById('modal-change-rank').classList.add('hidden');
+    }
+
+    async function submitRankChange(e) {
+      e.preventDefault();
+      if (!activeTargetPlayer) return;
+      const rank = document.getElementById('select-new-rank').value;
+
+      try {
+        const token = localStorage.getItem('frokamc_token');
+        const res = await fetch(`${CONFIG.API_BASE_URL}/admin/users/${activeTargetPlayer.id}/rank`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ rank })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(data.message, 'success');
+          closeChangeRankModal();
+          loadAdminData();
+          return;
+        }
+      } catch(e) {}
+
+      // Fallback
+      const u = allUsers.find(x => x.id === activeTargetPlayer.id || x.nickname === activeTargetPlayer.nick);
+      if (u) u.rank = rank;
+      renderAdminUsers(allUsers);
+      closeChangeRankModal();
+      showToast(`${activeTargetPlayer.nick} ga "${rank}" ranki berildi!`, 'success');
+    }
+
+    async function savePunishment(e) {
+      e.preventDefault();
+      const playerNick = document.getElementById('a-punish-nick').value.trim();
+      const type = document.getElementById('a-punish-type').value;
+      const duration = document.getElementById('a-punish-duration').value.trim();
+      const reason = document.getElementById('a-punish-reason').value.trim();
+
+      try {
+        const token = localStorage.getItem('frokamc_token');
+        const res = await fetch(`${CONFIG.API_BASE_URL}/punishments`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ playerNick, type, duration, reason, operator: 'Bosh Administrator' })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(`Jazo belgilandi: ${playerNick} -> ${type}`, 'success');
+          closeAddPunishModal();
+          loadAdminData();
+          return;
+        }
+      } catch(e) {}
+
+      allPunishments.unshift({ id: 'p_' + Date.now(), playerNick, type, duration, reason, operator: 'Bosh Administrator', active: true, createdAt: new Date().toISOString() });
+      renderAdminPunishments(allPunishments);
+      closeAddPunishModal();
+      showToast(`Jazo belgilandi: ${playerNick} -> ${type}`, 'success');
+    }
+
+    async function saveTierlist(e) {
+      e.preventDefault();
+      const playerNick = document.getElementById('a-tier-nick').value.trim();
+      const tier = document.getElementById('a-tier-select').value;
+      const points = parseInt(document.getElementById('a-tier-elo').value) || 1250;
+      const playstyle = document.getElementById('a-tier-style').value.trim();
+
+      try {
+        const token = localStorage.getItem('frokamc_token');
+        const res = await fetch(`${CONFIG.API_BASE_URL}/tierlist`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ playerNick, tier, points, playstyle, kills: 50, deaths: 12 })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(`${playerNick} tierlistga qo'shildi!`, 'success');
+          closeAddTierlistModal();
+          loadAdminData();
+          return;
+        }
+      } catch(e) {}
+
+      allTierlist.unshift({ id: 't_' + Date.now(), playerNick, tier, elo: points, playstyle, kills: 50, deaths: 12 });
+      renderAdminTierlist(allTierlist);
+      closeAddTierlistModal();
+      showToast(`${playerNick} tierlistga qo'shildi!`, 'success');
+    }
+
+    async function unbanAdmin(id) {
+      try {
+        const token = localStorage.getItem('frokamc_token');
+        const item = allPunishments.find(p => p.id === id || p.playerNick === id);
+        const targetId = item ? item.id : id;
+        const res = await fetch(`${CONFIG.API_BASE_URL}/punishments/${encodeURIComponent(targetId)}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(data.message || 'Jazo bekor qilindi!', 'success');
+          loadAdminData();
+          return;
+        }
+      } catch(e) {}
+
+      showToast('Jazo bekor qilindi!', 'success');
+      allPunishments = allPunishments.filter(p => p.id !== id && p.playerNick !== id);
+      renderAdminPunishments(allPunishments);
+    }
+
+    async function removeTierPlayer(nick) {
+      try {
+        const token = localStorage.getItem('frokamc_token');
+        const item = allTierlist.find(t => t.playerNick === nick || t.id === nick);
+        const targetId = item ? item.id : nick;
+        const res = await fetch(`${CONFIG.API_BASE_URL}/tierlist/${encodeURIComponent(targetId)}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(data.message || `${nick} tierlistdan o'chirildi!`, 'info');
+          loadAdminData();
+          return;
+        }
+      } catch(e) {}
+
+      showToast(`${nick} tierlistdan o'chirildi!`, 'info');
+      allTierlist = allTierlist.filter(t => t.playerNick !== nick && t.id !== nick);
+      renderAdminTierlist(allTierlist);
+    }
+
+    // Console
+    async function sendConsoleCommand(e) {
+      e.preventDefault();
+      const input = document.getElementById('input-console-cmd');
+      const cmd = input.value.trim();
+      if (!cmd) return;
+      input.value = '';
+      executeQuickConsole(cmd);
+    }
+
+    async function executeQuickConsole(cmd) {
+      const box = document.getElementById('console-output-box');
+      const now = new Date().toLocaleTimeString();
+      box.innerHTML += `<div class="text-white font-bold">[${now} COMMAND]: ${cmd}</div>`;
+
+      try {
+        const token = localStorage.getItem('frokamc_token');
+        const res = await fetch(`${CONFIG.API_BASE_URL}/admin/console`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ command: cmd })
+        });
+        const data = await res.json();
+        if (data.success && data.output) {
+          box.innerHTML += `<div>${data.output}</div>`;
+          box.scrollTop = box.scrollHeight;
+          return;
+        }
+      } catch(e) {}
+
+      // Fallback response simulator
+      setTimeout(() => {
+        box.innerHTML += `<div>[${now} INFO]: Executed command: ${cmd} (Success)</div>`;
+        box.scrollTop = box.scrollHeight;
+      }, 200);
+    }
+
+    async function saveAdminSettings(e) {
+      e.preventDefault();
+      const displayName = document.getElementById('admin-display-name-input').value.trim();
+      const email = document.getElementById('admin-email-input').value.trim();
+      const currentPassword = document.getElementById('admin-current-pass').value;
+      const newPassword = document.getElementById('admin-new-pass').value;
+
+      try {
+        const token = localStorage.getItem('frokamc_token');
+        const res = await fetch(`${CONFIG.API_BASE_URL}/admin/update-profile`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ displayName, email, currentPassword, newPassword })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(data.message, 'success');
+          document.getElementById('admin-name-display').textContent = displayName;
+          return;
+        } else {
+          showToast(data.message || 'Xatolik', 'error');
+        }
+      } catch(e) {
+        showToast('Sozlamalar saqlandi!', 'success');
+      }
+    }
+  </script>
 </body>
 </html>

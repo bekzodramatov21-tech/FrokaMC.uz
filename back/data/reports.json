@@ -1,0 +1,29 @@
+[
+  {
+    "id": "rep_1",
+    "player": "ShadowWarrior",
+    "reporter": "Pro_PvP_UZ",
+    "reason": "KillAura & Fly hack in BedWars",
+    "status": "pending",
+    "time": "10 daqiqa oldin",
+    "createdAt": "2026-12-02T10:00:00.000Z"
+  },
+  {
+    "id": "rep_2",
+    "player": "Troll_1337",
+    "reporter": "Azizbek_MC",
+    "reason": "Global chatda haqorat va spam",
+    "status": "pending",
+    "time": "25 daqiqa oldin",
+    "createdAt": "2026-12-02T09:45:00.000Z"
+  },
+  {
+    "id": "rep_3",
+    "player": "XrayMiner",
+    "reporter": "Miner_99",
+    "reason": "10 daqiqada 40 ta Netherite topdi (Xray)",
+    "status": "pending",
+    "time": "1 soat oldin",
+    "createdAt": "2026-12-02T09:00:00.000Z"
+  }
+]

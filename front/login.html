@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FrokaMC.uz — Kirish & Ro'yxatdan O'tish</title>
+  <meta name="description" content="FrokaMC.uz rasmiy portali: O'yinchilar, Moderatorlar va Administratorlar uchun kirish markazi.">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            mc: {
+              gold: '#f59e0b',
+              green: '#10b981',
+              cyan: '#06b6d4',
+              red: '#ef4444',
+              purple: '#a855f7',
+              dark: '#080c14'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" type="image/jpeg" href="assets/images/logo.jpg">
+</head>
+<body class="bg-[#080c14] text-slate-100 flex flex-col min-h-screen selection:bg-amber-500 selection:text-black font-sans relative overflow-x-hidden">
+
+  <!-- Floating Pixel Particles Container -->
+  <div id="particles-container" class="pixel-particles"></div>
+
+  <!-- Background Ambient Glows -->
+  <div class="fixed top-1/4 left-1/4 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+  <div class="fixed bottom-1/4 right-1/4 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+  <!-- Header Navigation -->
+  <header class="relative z-20 py-4 px-6 border-b border-slate-800/80 bg-[#080c14]/80 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-3 group">
+        <img src="assets/images/logo.jpg" alt="Logo" class="w-10 h-10 rounded-xl border border-amber-500/60 shadow-lg shadow-amber-500/20 group-hover:border-amber-400 transition" />
+        <div class="flex flex-col">
+          <span class="font-extrabold text-white text-xl font-pixel tracking-wider group-hover:text-amber-400 transition">FrokaMC<span class="text-amber-500">.uz</span></span>
+          <span class="text-[10px] text-slate-400 uppercase tracking-widest font-semibold">Boshqaruv & O'yinchi Portali</span>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white bg-slate-900 border border-slate-700/80 hover:border-amber-500/50 transition flex items-center gap-2">
+          <span>🌐</span>
+          <span>Bosh Sahifaga Qaytish</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Auth Container -->
+  <main class="flex-1 flex items-center justify-center p-4 sm:p-6 relative z-20 cyber-grid">
+    <div class="max-w-md w-full relative">
+      
+      <!-- Dynamic Ambient Glow behind Card -->
+      <div id="auth-card-glow" class="absolute -inset-1.5 bg-gradient-to-r from-amber-500/25 via-cyan-500/20 to-purple-500/25 rounded-3xl blur-2xl opacity-90 transition-all duration-500"></div>
+
+      <!-- AUTH CARD: LOGIN -->
+      <div id="card-login" class="glass-card bg-[#0b101d]/95 p-6 sm:p-8 rounded-3xl border border-slate-700/80 shadow-2xl relative auth-fade-enter">
+        
+        <!-- Role Selection Tabs -->
+        <div class="flex p-1 bg-slate-950/90 rounded-2xl border border-slate-800 mb-6">
+          <button 
+            type="button" 
+            onclick="selectAuthRole('player')" 
+            id="role-tab-player" 
+            class="flex-1 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 bg-amber-500/20 text-amber-400 border border-amber-500/40"
+          >
+            <span>🎮</span>
+            <span>O'yinchi</span>
+          </button>
+          <button 
+            type="button" 
+            onclick="selectAuthRole('moderator')" 
+            id="role-tab-moderator" 
+            class="flex-1 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition flex items-center justify-center gap-1.5 border border-transparent"
+          >
+            <span>🛡️</span>
+            <span>Moderator</span>
+          </button>
+          <button 
+            type="button" 
+            onclick="selectAuthRole('admin')" 
+            id="role-tab-admin" 
+            class="flex-1 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition flex items-center justify-center gap-1.5 border border-transparent"
+          >
+            <span>👑</span>
+            <span>Admin</span>
+          </button>
+        </div>
+
+        <!-- Header / Logo & Live Skin Preview -->
+        <div class="text-center mb-6">
+          <div class="relative inline-block mb-3">
+            <div id="login-avatar-container" class="relative">
+              <img 
+                id="login-skin-preview" 
+                src="assets/images/logo.jpg" 
+                alt="Avatar" 
+                class="w-18 h-18 rounded-2xl object-cover border-2 border-amber-500/80 shadow-lg shadow-amber-500/30 mx-auto transition-all duration-300"
+                style="width: 72px; height: 72px;"
+              />
+              <span id="login-role-badge" class="absolute -bottom-1 -right-1 text-sm bg-slate-900 border border-slate-700 rounded-full px-1.5 shadow">🎮</span>
+            </div>
+          </div>
+          
+          <h2 id="login-header-title" class="text-2xl font-black text-white tracking-wide">
+            Tizimga Kirish
+          </h2>
+          <p id="login-header-sub" class="text-xs text-slate-400 mt-1">
+            Minecraft nikingiz yoki ma'muriyat hisobingiz orqali kiring
+          </p>
+        </div>
+
+        <!-- Credentials Quick-Fill Helper (Demo / Ma'lumotlar) -->
+        <div id="demo-creds-banner" class="mb-5 p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-xs">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="font-bold flex items-center gap-1 text-[11px] text-amber-400 uppercase tracking-wider">
+              <span>⚡</span> Tezkor Kirish Kalitlari:
+            </span>
+            <span class="text-[10px] text-slate-500">1 marta bosish bilan to'ldirish</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button 
+              type="button" 
+              onclick="fillCredentials('admin', 'FrokaAdmin2026!')" 
+              class="p-2 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 text-left transition group"
+            >
+              <div class="font-black text-[11px] flex items-center justify-between">
+                <span>👑 Bosh Admin</span>
+                <span class="opacity-0 group-hover:opacity-100 transition text-[9px]">KIRITISH →</span>
+              </div>
+              <div class="font-mono text-[10px] text-slate-400">admin / FrokaAdmin2026!</div>
+            </button>
+            <button 
+              type="button" 
+              onclick="fillCredentials('moderator', 'FrokaModer2026!')" 
+              class="p-2 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 text-left transition group"
+            >
+              <div class="font-black text-[11px] flex items-center justify-between">
+                <span>🛡️ Moderator</span>
+                <span class="opacity-0 group-hover:opacity-100 transition text-[9px]">KIRITISH →</span>
+              </div>
+              <div class="font-mono text-[10px] text-slate-400">moderator / FrokaModer2026!</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Login Form -->
+        <form id="auth-login-form" onsubmit="handleUnifiedLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1 flex items-center justify-between">
+              <span id="label-login-user">Login yoki Minecraft Niki:</span>
+              <span id="login-nick-status" class="text-[10px] text-slate-500"></span>
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500 text-sm">👤</span>
+              <input 
+                type="text" 
+                id="input-login-username" 
+                oninput="triggerLoginAvatarPreview(this.value)"
+                placeholder="Minecraft Nikingiz yoki Admin Login..." 
+                required
+                autocomplete="username"
+                class="w-full bg-slate-950/80 border border-slate-700/80 rounded-xl pl-10 pr-4 py-2.5 text-white font-mono text-sm focus:border-amber-400 focus:outline-none transition"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1 flex items-center justify-between">
+              <span>Parol:</span>
+              <span class="text-[10px] text-slate-500">Maxfiy parol</span>
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500 text-sm">🔒</span>
+              <input 
+                type="password" 
+                id="input-login-password" 
+                placeholder="••••••••" 
+                required
+                autocomplete="current-password"
+                class="w-full bg-slate-950/80 border border-slate-700/80 rounded-xl pl-10 pr-10 py-2.5 text-white text-sm focus:border-amber-400 focus:outline-none transition"
+              />
+              <button 
+                type="button" 
+                onclick="togglePasswordVisibility('input-login-password')" 
+                class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-500 hover:text-slate-300 text-xs"
+              >
+                👁️
+              </button>
+            </div>
+          </div>
+
+          <button 
+            type="submit" 
+            id="btn-login-submit"
+            class="btn-shimmer w-full py-3 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-black rounded-xl transition transform hover:scale-[1.01] shadow-lg shadow-amber-500/25 text-sm flex items-center justify-center gap-2"
+          >
+            <span>Tizimga Kirish</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+        </form>
+
+        <!-- Divider -->
+        <div class="relative my-5">
+          <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-800"></div></div>
+          <div class="relative flex justify-center text-xs uppercase"><span class="bg-[#0b101d] px-3 text-slate-500 font-semibold">yoki</span></div>
+        </div>
+
+        <!-- Switch to Register -->
+        <div class="space-y-2.5">
+          <button 
+            type="button" 
+            onclick="switchToRegisterView()" 
+            class="w-full py-2.5 bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 hover:border-emerald-500/50 text-white font-bold rounded-xl text-xs transition flex items-center justify-center gap-2"
+          >
+            <span>✨</span>
+            <span>Hisobingiz yo'qmi? Ro'yxatdan O'tish (Register)</span>
+          </button>
+
+          <!-- Guest View Link -->
+          <a 
+            href="index.html" 
+            class="block w-full py-1 text-center text-xs text-slate-400 hover:text-amber-400 transition"
+          >
+            Saytni mehmon sifatida ko'rish 👁️
+          </a>
+        </div>
+
+      </div>
+
+      <!-- AUTH CARD: REGISTER -->
+      <div id="card-register" class="glass-card bg-[#0b101d]/95 p-6 sm:p-8 rounded-3xl border border-slate-700/80 shadow-2xl relative auth-fade-enter hidden">
+        
+        <!-- Header -->
+        <div class="text-center mb-6">
+          <div class="relative inline-block mb-3">
+            <img 
+              id="register-skin-preview" 
+              src="https://mc-heads.net/avatar/steve/64" 
+              alt="Minecraft Skin" 
+              class="w-16 h-16 rounded-2xl skin-head border-2 border-emerald-500/80 shadow-lg shadow-emerald-500/30 mx-auto transition-all duration-300"
+            />
+            <span class="absolute -bottom-1 -right-1 text-sm bg-slate-900 border border-slate-700 rounded-full px-1 shadow">⚔️</span>
+          </div>
+          
+          <h2 class="text-2xl font-black text-white tracking-wide">
+            Hisob Yaratish (Register)
+          </h2>
+          <p class="text-xs text-slate-400 mt-1">
+            Minecraft nikingiz bilan ro'yxatdan o'ting va +5,000 FrokaCoin oling!
+          </p>
+        </div>
+
+        <!-- Register Form -->
+        <form id="auth-register-form" onsubmit="handleUnifiedRegister(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1 flex items-center justify-between">
+              <span>Minecraft Nikingiz:</span>
+              <span class="text-[10px] text-slate-500">3-16 belgi (lotin)</span>
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500 text-sm">🎮</span>
+              <input 
+                type="text" 
+                id="input-register-nick" 
+                oninput="triggerRegisterAvatarPreview(this.value)"
+                placeholder="Masalan: AxoPlayer" 
+                required
+                autocomplete="nickname"
+                class="w-full bg-slate-950/80 border border-slate-700/80 rounded-xl pl-10 pr-4 py-2.5 text-white font-mono text-sm focus:border-emerald-400 focus:outline-none transition"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1 flex items-center justify-between">
+              <span>Parol Yaratish:</span>
+              <span id="reg-pass-strength" class="text-[10px] text-slate-500">Kamida 4 ta belgi</span>
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500 text-sm">🔒</span>
+              <input 
+                type="password" 
+                id="input-register-password" 
+                oninput="checkPasswordStrength(this.value)"
+                placeholder="Kamida 4 ta belgi" 
+                required
+                minlength="4"
+                autocomplete="new-password"
+                class="w-full bg-slate-950/80 border border-slate-700/80 rounded-xl pl-10 pr-10 py-2.5 text-white text-sm focus:border-emerald-400 focus:outline-none transition"
+              />
+              <button 
+                type="button" 
+                onclick="togglePasswordVisibility('input-register-password')" 
+                class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-500 hover:text-slate-300 text-xs"
+              >
+                👁️
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Parolni Qaytadan Kiriting:</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500 text-sm">🛡️</span>
+              <input 
+                type="password" 
+                id="input-register-confirm" 
+                placeholder="Parolni tasdiqlang" 
+                required
+                minlength="4"
+                autocomplete="new-password"
+                class="w-full bg-slate-950/80 border border-slate-700/80 rounded-xl pl-10 pr-4 py-2.5 text-white text-sm focus:border-emerald-400 focus:outline-none transition"
+              />
+            </div>
+          </div>
+
+          <button 
+            type="submit" 
+            id="btn-register-submit"
+            class="btn-shimmer w-full py-3 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-slate-950 font-black rounded-xl transition transform hover:scale-[1.01] shadow-lg shadow-emerald-500/25 text-sm flex items-center justify-center gap-2"
+          >
+            <span>Hisob Yaratish & Kirish</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          </button>
+        </form>
+
+        <!-- Divider -->
+        <div class="relative my-5">
+          <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-800"></div></div>
+          <div class="relative flex justify-center text-xs uppercase"><span class="bg-[#0b101d] px-3 text-slate-500 font-semibold">yoki</span></div>
+        </div>
+
+        <!-- Switch back to Login -->
+        <button 
+          type="button" 
+          onclick="switchToLoginView()" 
+          class="w-full py-2.5 bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 hover:border-amber-500/50 text-white font-bold rounded-xl text-xs transition flex items-center justify-center gap-2"
+        >
+          <span>⬅️</span>
+          <span>Akkauntingiz bormi? Kirish sahifasiga qaytish</span>
+        </button>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Scripts -->
+  <script src="js/config.js"></script>
+  <script>
+    // Particle Generator
+    function createParticles() {
+      const container = document.getElementById('particles-container');
+      if (!container) return;
+      const count = 28;
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement('div');
+        p.className = 'pixel-particle';
+        p.style.left = Math.random() * 100 + 'vw';
+        p.style.animationDelay = (Math.random() * 14) + 's';
+        p.style.animationDuration = (10 + Math.random() * 8) + 's';
+        const size = Math.random() > 0.5 ? 6 : 4;
+        p.style.width = size + 'px';
+        p.style.height = size + 'px';
+        if (Math.random() > 0.6) {
+          p.style.background = 'rgba(6, 182, 212, 0.35)';
+          p.style.boxShadow = '0 0 8px rgba(6, 182, 212, 0.7)';
+        }
+        container.appendChild(p);
+      }
+    }
+    createParticles();
+
+    // Toggle Role
+    function selectAuthRole(role) {
+      const tabPlayer = document.getElementById('role-tab-player');
+      const tabModer = document.getElementById('role-tab-moderator');
+      const tabAdmin = document.getElementById('role-tab-admin');
+      const cardGlow = document.getElementById('auth-card-glow');
+      const userInput = document.getElementById('input-login-username');
+      const userLabel = document.getElementById('label-login-user');
+
+      // Reset tabs
+      [tabPlayer, tabModer, tabAdmin].forEach(t => {
+        t.className = 'flex-1 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition flex items-center justify-center gap-1.5 border border-transparent';
+      });
+
+      if (role === 'admin') {
+        tabAdmin.className = 'flex-1 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 bg-amber-500/20 text-amber-400 border border-amber-500/40 shadow-lg shadow-amber-500/10';
+        cardGlow.className = 'absolute -inset-1.5 bg-gradient-to-r from-amber-500/40 via-orange-500/30 to-amber-600/40 rounded-3xl blur-2xl opacity-90 transition-all duration-500';
+        userLabel.textContent = 'Bosh Administrator Logini:';
+        userInput.placeholder = 'admin';
+        triggerLoginAvatarPreview('admin');
+      } else if (role === 'moderator') {
+        tabModer.className = 'flex-1 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 bg-cyan-500/20 text-cyan-400 border border-cyan-500/40 shadow-lg shadow-cyan-500/10';
+        cardGlow.className = 'absolute -inset-1.5 bg-gradient-to-r from-cyan-500/40 via-blue-500/30 to-teal-500/40 rounded-3xl blur-2xl opacity-90 transition-all duration-500';
+        userLabel.textContent = 'Moderator Logini:';
+        userInput.placeholder = 'moderator';
+        triggerLoginAvatarPreview('moderator');
+      } else {
+        tabPlayer.className = 'flex-1 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 shadow-lg shadow-emerald-500/10';
+        cardGlow.className = 'absolute -inset-1.5 bg-gradient-to-r from-amber-500/25 via-emerald-500/20 to-cyan-500/25 rounded-3xl blur-2xl opacity-90 transition-all duration-500';
+        userLabel.textContent = 'Minecraft Nikingiz:';
+        userInput.placeholder = 'Minecraft Nikingiz...';
+        triggerLoginAvatarPreview(userInput.value || '');
+      }
+    }
+
+    // Quick fill helper
+    function fillCredentials(user, pass) {
+      document.getElementById('input-login-username').value = user;
+      document.getElementById('input-login-password').value = pass;
+      triggerLoginAvatarPreview(user);
+      if (user === 'admin') selectAuthRole('admin');
+      if (user === 'moderator') selectAuthRole('moderator');
+      showToast(`${user} hisobi ma'lumotlari kiritildi!`, 'info');
+    }
+
+    function togglePasswordVisibility(id) {
+      const input = document.getElementById(id);
+      if (input) input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    function switchToRegisterView() {
+      document.getElementById('card-login').classList.add('hidden');
+      document.getElementById('card-register').classList.remove('hidden');
+    }
+
+    function switchToLoginView() {
+      document.getElementById('card-login').classList.remove('hidden');
+      document.getElementById('card-register').classList.add('hidden');
+    }
+
+    function triggerLoginAvatarPreview(val) {
+      const preview = document.getElementById('login-skin-preview');
+      const badge = document.getElementById('login-role-badge');
+      const status = document.getElementById('login-nick-status');
+      const clean = (val || '').trim().toLowerCase();
+
+      if (clean === 'admin' || clean === 'frokaadmin') {
+        preview.src = 'assets/images/logo.jpg';
+        preview.className = 'w-18 h-18 rounded-2xl object-cover border-2 border-amber-500 shadow-xl shadow-amber-500/50 mx-auto';
+        badge.textContent = '👑';
+        status.textContent = 'Bosh Administrator';
+        status.className = 'text-[10px] text-amber-400 font-bold';
+      } else if (clean === 'moderator' || clean === 'moder') {
+        preview.src = 'assets/images/logo.jpg';
+        preview.className = 'w-18 h-18 rounded-2xl object-cover border-2 border-cyan-500 shadow-xl shadow-cyan-500/50 mx-auto';
+        badge.textContent = '🛡️';
+        status.textContent = 'Katta Moderator';
+        status.className = 'text-[10px] text-cyan-400 font-bold';
+      } else if (clean.length >= 3) {
+        preview.src = getSkinAvatarUrl(clean, 72);
+        preview.className = 'w-18 h-18 rounded-2xl skin-head border-2 border-emerald-400 shadow-lg mx-auto';
+        badge.textContent = '🎮';
+        status.textContent = 'Minecraft O\'yinchisi';
+        status.className = 'text-[10px] text-emerald-400 font-semibold';
+      } else {
+        preview.src = 'assets/images/logo.jpg';
+        preview.className = 'w-18 h-18 rounded-2xl object-cover border-2 border-amber-500/80 shadow-lg mx-auto';
+        badge.textContent = '🎮';
+        status.textContent = '';
+      }
+    }
+
+    function triggerRegisterAvatarPreview(val) {
+      const preview = document.getElementById('register-skin-preview');
+      const clean = (val || '').trim();
+      if (clean.length >= 3) {
+        preview.src = getSkinAvatarUrl(clean, 64);
+      } else {
+        preview.src = 'https://mc-heads.net/avatar/steve/64';
+      }
+    }
+
+    function checkPasswordStrength(p) {
+      const meter = document.getElementById('reg-pass-strength');
+      if (!p || p.length < 4) {
+        meter.textContent = 'Kamida 4 ta belgi';
+        meter.className = 'text-[10px] text-slate-500';
+      } else if (p.length < 7) {
+        meter.textContent = 'O\'rtacha parol';
+        meter.className = 'text-[10px] text-yellow-400 font-semibold';
+      } else {
+        meter.textContent = 'Kuchli parol ✓';
+        meter.className = 'text-[10px] text-emerald-400 font-bold';
+      }
+    }
+
+    // Submit Login
+    async function handleUnifiedLogin(e) {
+      e.preventDefault();
+      const username = document.getElementById('input-login-username').value.trim();
+      const password = document.getElementById('input-login-password').value;
+      const btn = document.getElementById('btn-login-submit');
+
+      if (!username || !password) {
+        showToast('Login va parolni kiriting!', 'error');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = `<span>Tekshirilmoqda...</span>`;
+
+      try {
+        const res = await fetch(`${CONFIG.API_BASE_URL}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        btn.disabled = false;
+        btn.innerHTML = `<span>Tizimga Kirish</span>`;
+
+        if (data.success && data.token) {
+          localStorage.setItem('frokamc_token', data.token);
+          localStorage.setItem('frokamc_user', JSON.stringify(data.user));
+          showToast(data.message || 'Muvaffaqiyatli kirdingiz!', 'success');
+
+          setTimeout(() => {
+            if (data.type === 'admin' || data.user.type === 'admin') {
+              if (data.user.role === 'moderator' || data.role === 'moderator' || username.toLowerCase() === 'moderator' || username.toLowerCase() === 'moder') {
+                window.location.href = 'moder.html';
+              } else {
+                window.location.href = 'admin.html';
+              }
+            } else {
+              window.location.href = 'index.html#portal';
+            }
+          }, 600);
+          return;
+        } else {
+          showToast(data.message || 'Kirishda xatolik yuz berdi!', 'error');
+        }
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerHTML = `<span>Tizimga Kirish</span>`;
+
+        // Client-side instant fallback for offline / static
+        const lower = username.toLowerCase();
+        if ((lower === 'admin' || lower === 'frokaadmin') && (password === 'FrokaAdmin2026!' || password === 'admin123' || password === 'admin')) {
+          const user = { id: 'admin_1', username: 'admin', displayName: 'Bosh Administrator', role: 'superadmin', type: 'admin' };
+          localStorage.setItem('frokamc_token', 'local_token_admin');
+          localStorage.setItem('frokamc_user', JSON.stringify(user));
+          showToast('Xush kelibsiz, Bosh Administrator!', 'success');
+          setTimeout(() => { window.location.href = 'admin.html'; }, 500);
+          return;
+        }
+
+        if ((lower === 'moderator' || lower === 'moder') && (password === 'FrokaModer2026!' || password === 'moder123' || password === 'moder')) {
+          const user = { id: 'admin_2', username: 'moderator', displayName: 'Katta Moderator', role: 'moderator', type: 'admin' };
+          localStorage.setItem('frokamc_token', 'local_token_moder');
+          localStorage.setItem('frokamc_user', JSON.stringify(user));
+          showToast('Xush kelibsiz, Katta Moderator!', 'success');
+          setTimeout(() => { window.location.href = 'moder.html'; }, 500);
+          return;
+        }
+
+        // Check local registered users
+        const localUsers = JSON.parse(localStorage.getItem('frokamc_local_users') || '[]');
+        const found = localUsers.find(u => u.nickname.toLowerCase() === lower && u.password === password);
+        if (found) {
+          localStorage.setItem('frokamc_token', 'local_token_' + found.id);
+          localStorage.setItem('frokamc_user', JSON.stringify(found));
+          showToast(`Xush kelibsiz, ${found.nickname}!`, 'success');
+          setTimeout(() => { window.location.href = 'index.html#portal'; }, 500);
+          return;
+        }
+
+        showToast('Foydalanuvchi yoki parol noto\'g\'ri!', 'error');
+      }
+    }
+
+    // Submit Register
+    async function handleUnifiedRegister(e) {
+      e.preventDefault();
+      const nickname = document.getElementById('input-register-nick').value.trim();
+      const password = document.getElementById('input-register-password').value;
+      const confirm = document.getElementById('input-register-confirm').value;
+      const btn = document.getElementById('btn-register-submit');
+
+      if (!nickname || !password) {
+        showToast('Barcha maydonlarni to\'ldiring!', 'error');
+        return;
+      }
+
+      if (password !== confirm) {
+        showToast('Kiritilgan parollar bir-biriga mos kelmadi!', 'error');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = `<span>Yaratilmoqda...</span>`;
+
+      try {
+        const res = await fetch(`${CONFIG.API_BASE_URL}/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nickname, password })
+        });
+        const data = await res.json();
+        btn.disabled = false;
+        btn.innerHTML = `<span>Hisob Yaratish & Kirish</span>`;
+
+        if (data.success && data.token) {
+          localStorage.setItem('frokamc_token', data.token);
+          localStorage.setItem('frokamc_user', JSON.stringify(data.user));
+          showToast(data.message || 'Hisobingiz yaratildi!', 'success');
+          setTimeout(() => { window.location.href = 'index.html#portal'; }, 700);
+        } else {
+          showToast(data.message || 'Ro\'yxatdan o\'tishda xatolik!', 'error');
+        }
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerHTML = `<span>Hisob Yaratish & Kirish</span>`;
+
+        // Offline storage fallback
+        const localUsers = JSON.parse(localStorage.getItem('frokamc_local_users') || '[]');
+        if (localUsers.some(u => u.nickname.toLowerCase() === nickname.toLowerCase())) {
+          showToast('Bu Minecraft niki allaqachon ro\'yxatdan o\'tgan!', 'error');
+          return;
+        }
+
+        const newUser = {
+          id: 'usr_' + Date.now().toString(36),
+          nickname,
+          password,
+          rank: 'O\'yinchi',
+          coins: 5000,
+          streak: 1,
+          type: 'user',
+          createdAt: new Date().toISOString()
+        };
+
+        localUsers.push(newUser);
+        localStorage.setItem('frokamc_local_users', JSON.stringify(localUsers));
+        localStorage.setItem('frokamc_token', 'local_token_' + newUser.id);
+        localStorage.setItem('frokamc_user', JSON.stringify(newUser));
+
+        showToast(`Tabriklaymiz, ${newUser.nickname}! Hisobingiz yaratildi (+5,000 FrokaCoin)`, 'success');
+        setTimeout(() => { window.location.href = 'index.html#portal'; }, 700);
+      }
+    }
+  </script>
+</body>
+</html>

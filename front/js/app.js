@@ -231,7 +231,9 @@ function loadSession() {
   if (savedToken && savedUser) {
     try {
       currentUser = JSON.parse(savedUser);
-      if (currentUser.type === 'admin' || currentUser.isAdmin) {
+      if (currentUser.role === 'moderator' || currentUser.type === 'moderator') {
+        switchToModeratorView();
+      } else if (currentUser.type === 'admin' || currentUser.isAdmin) {
         switchToAdminView();
       } else {
         switchToPortalView();
@@ -268,11 +270,13 @@ async function verifySession(token) {
 }
 
 // ----------------------------------------------------
-// View Switchers (Auth vs Admin vs Portal)
+// View Switchers (Auth vs Admin vs Moderator vs Portal)
 // ----------------------------------------------------
 function switchToAuthView() {
   document.getElementById('auth-view').classList.remove('hidden');
   document.getElementById('admin-view').classList.add('hidden');
+  const moderView = document.getElementById('moderator-view');
+  if (moderView) moderView.classList.add('hidden');
   document.getElementById('portal-view').classList.add('hidden');
   switchToLoginView();
   window.location.hash = 'login';
@@ -291,17 +295,42 @@ function switchToRegisterView() {
 }
 
 function switchToAdminView() {
+  if (currentUser && currentUser.role === 'moderator') {
+    showToast('Siz moderator hisobisiz. Alohida Moderator Paneli ochildi!', 'info');
+    switchToModeratorView();
+    return;
+  }
   document.getElementById('auth-view').classList.add('hidden');
   document.getElementById('admin-view').classList.remove('hidden');
+  const moderView = document.getElementById('moderator-view');
+  if (moderView) moderView.classList.add('hidden');
   document.getElementById('portal-view').classList.add('hidden');
   renderAdminHeader();
   loadAdminDashboardData();
   window.location.hash = 'admin';
 }
 
+function switchToModeratorView() {
+  if (currentUser && currentUser.type === 'user' && !currentUser.isAdmin && currentUser.role !== 'moderator') {
+    showToast('Moderator paneliga faqat moderatorlar kirishi mumkin!', 'error');
+    switchToPortalView();
+    return;
+  }
+  document.getElementById('auth-view').classList.add('hidden');
+  document.getElementById('admin-view').classList.add('hidden');
+  const moderView = document.getElementById('moderator-view');
+  if (moderView) moderView.classList.remove('hidden');
+  document.getElementById('portal-view').classList.add('hidden');
+  renderModeratorHeader();
+  loadModeratorDashboardData();
+  window.location.hash = 'moderator';
+}
+
 function switchToPortalView() {
   document.getElementById('auth-view').classList.add('hidden');
   document.getElementById('admin-view').classList.add('hidden');
+  const moderView = document.getElementById('moderator-view');
+  if (moderView) moderView.classList.add('hidden');
   document.getElementById('portal-view').classList.remove('hidden');
   renderPortalHeaderBadge();
   window.location.hash = 'portal';
@@ -407,7 +436,11 @@ async function handleUnifiedLogin(e) {
       showToast(data.message || 'Xush kelibsiz!', 'success');
 
       if (data.type === 'admin' || data.user.type === 'admin') {
-        switchToAdminView();
+        if (data.user.role === 'moderator' || data.user.username === 'moderator') {
+          switchToModeratorView();
+        } else {
+          switchToAdminView();
+        }
       } else {
         switchToPortalView();
       }
@@ -613,6 +646,7 @@ function renderPortalHeaderBadge() {
             <span class="text-[10px] px-1.5 py-0.2 ${isStaff ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' : 'bg-slate-800 text-slate-300'} rounded font-semibold border">
               ${isStaff ? (currentUser.role === 'superadmin' ? 'Bosh Admin' : 'Moderator') : (currentUser.rank || 'O\'yinchi')}
             </span>
+            ${!isStaff ? `<span class="text-[10px] px-1.5 py-0.2 bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 rounded font-bold">🪙 ${(currentUser.coins || 0).toLocaleString()}</span>` : ''}
           </span>
         </div>
         <button 
@@ -624,8 +658,11 @@ function renderPortalHeaderBadge() {
         </button>
       </div>
     `;
+    renderPlayerKabinet();
   } else {
     if (adminBtn) adminBtn.classList.add('hidden');
+    const kabinet = document.getElementById('player-kabinet-section');
+    if (kabinet) kabinet.classList.add('hidden');
     container.innerHTML = `
       <button 
         onclick="switchToAuthView()" 
@@ -1565,4 +1602,135 @@ function initEventListeners() {
       }
     });
   });
+}
+
+// ----------------------------------------------------
+// Player Kabinet: FrokaCoin, Daily Reward, Promo & Reports
+// ----------------------------------------------------
+function renderPlayerKabinet() {
+  const section = document.getElementById('player-kabinet-section');
+  if (!section) return;
+
+  if (!currentUser || currentUser.type === 'admin' || currentUser.isAdmin) {
+    section.classList.add('hidden');
+    return;
+  }
+
+  section.classList.remove('hidden');
+  const nick = currentUser.nickname || currentUser.username || 'O\'yinchi';
+  const skinEl = document.getElementById('kabinet-skin-img');
+  const nickEl = document.getElementById('kabinet-player-nick');
+  const rankEl = document.getElementById('kabinet-player-rank');
+  const coinsEl = document.getElementById('kabinet-player-coins');
+  const streakEl = document.getElementById('kabinet-player-streak');
+
+  if (skinEl) skinEl.src = getSkinAvatarUrl(nick, 64);
+  if (nickEl) nickEl.textContent = nick;
+  if (rankEl) rankEl.textContent = currentUser.rank || 'O\'yinchi';
+  if (coinsEl) coinsEl.textContent = (currentUser.coins || 0).toLocaleString();
+  if (streakEl) streakEl.textContent = currentUser.streak || 1;
+}
+
+async function claimDailyReward() {
+  const token = localStorage.getItem('frokamc_token');
+  if (!token) {
+    showToast('Avval tizimga kiring!', 'error');
+    return;
+  }
+  try {
+    const res = await fetch(`${CONFIG.API_BASE_URL}/auth/daily-reward`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    const data = await res.json();
+    if (data.success) {
+      currentUser.coins = data.coins;
+      currentUser.streak = data.streak;
+      localStorage.setItem('frokamc_user', JSON.stringify(currentUser));
+      renderPortalHeaderBadge();
+      showToast(data.message, 'success');
+    } else {
+      showToast(data.message || 'Kunlik bonusni olib bo\'lmadi', 'error');
+    }
+  } catch (err) {
+    showToast('Server bilan aloqa xatosi', 'error');
+  }
+}
+
+async function redeemPromoCode(e) {
+  e.preventDefault();
+  const input = document.getElementById('input-promo-code');
+  const code = (input?.value || '').trim();
+  if (!code) {
+    showToast('Promokodni kiriting!', 'error');
+    return;
+  }
+  const token = localStorage.getItem('frokamc_token');
+  if (!token) {
+    showToast('Avval tizimga kiring!', 'error');
+    return;
+  }
+  try {
+    const res = await fetch(`${CONFIG.API_BASE_URL}/auth/promo`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({ code })
+    });
+    const data = await res.json();
+    if (data.success) {
+      currentUser.coins = data.coins;
+      if (data.rank) currentUser.rank = data.rank;
+      localStorage.setItem('frokamc_user', JSON.stringify(currentUser));
+      input.value = '';
+      renderPortalHeaderBadge();
+      showToast(data.message, 'success');
+    } else {
+      showToast(data.message || 'Promokod xato', 'error');
+    }
+  } catch (err) {
+    showToast('Server bilan aloqa xatosi', 'error');
+  }
+}
+
+function openReportModal() {
+  document.getElementById('report-player-modal')?.classList.remove('hidden');
+}
+
+function closeReportModal() {
+  document.getElementById('report-player-modal')?.classList.add('hidden');
+}
+
+async function submitPlayerReport(e) {
+  e.preventDefault();
+  const player = document.getElementById('report-target-nick').value.trim();
+  const reason = document.getElementById('report-reason-input').value.trim();
+  const token = localStorage.getItem('frokamc_token');
+  if (!token) {
+    showToast('Shikoyat yuborish uchun tizimga kiring!', 'error');
+    return;
+  }
+  try {
+    const res = await fetch(`${CONFIG.API_BASE_URL}/reports`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({ player, reason })
+    });
+    const data = await res.json();
+    if (data.success) {
+      showToast(data.message, 'success');
+      document.getElementById('report-target-nick').value = '';
+      document.getElementById('report-reason-input').value = '';
+      closeReportModal();
+    } else {
+      showToast(data.message || 'Shikoyat yuborishda xatolik', 'error');
+    }
+  } catch (err) {
+    showToast('Server bilan aloqa xatosi', 'error');
+  }
 }

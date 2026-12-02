@@ -1,9 +1,22 @@
 {
   "version": 2,
+  "name": "frokamc-uz",
   "rewrites": [
     {
       "source": "/api/(.*)",
       "destination": "/api/index.js"
+    },
+    {
+      "source": "/moderator(.*)",
+      "destination": "/front/moderator.html"
+    },
+    {
+      "source": "/moder(.*)",
+      "destination": "/front/moder.html"
+    },
+    {
+      "source": "/admin(.*)",
+      "destination": "/front/admin.html"
     },
     {
       "source": "/(.*)",

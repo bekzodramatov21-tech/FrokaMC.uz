@@ -1,8 +1,11 @@
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
 const crypto = require('crypto');
 
-const DATA_DIR = path.join(__dirname, 'data');
+const SEED_DIR = path.join(__dirname, 'data');
+const IS_VERCEL = Boolean(process.env.VERCEL);
+const DATA_DIR = IS_VERCEL ? path.join(os.tmpdir(), 'frokamc-data') : SEED_DIR;
 
 // Ensure directory exists
 if (!fs.existsSync(DATA_DIR)) {
@@ -28,8 +31,15 @@ function verifyPassword(password, storedHash) {
 // Safe Read / Write JSON
 function readJSON(filename, defaultValue = []) {
   const filePath = path.join(DATA_DIR, filename);
+  const seedPath = path.join(SEED_DIR, filename);
   try {
     if (!fs.existsSync(filePath)) {
+      if (IS_VERCEL && fs.existsSync(seedPath)) {
+        const seedRaw = fs.readFileSync(seedPath, 'utf-8');
+        const parsed = JSON.parse(seedRaw || '[]');
+        writeJSON(filename, parsed);
+        return parsed;
+      }
       writeJSON(filename, defaultValue);
       return defaultValue;
     }

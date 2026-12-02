@@ -24,6 +24,7 @@ app.use('/api/punishments', require('./routes/punishments'));
 app.use('/api/ranks', require('./routes/ranks'));
 app.use('/api/server', require('./routes/server'));
 app.use('/api/admin', require('./routes/admin'));
+app.use('/api/reports', require('./routes/reports'));
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {

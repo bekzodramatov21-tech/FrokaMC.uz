@@ -1,14 +1,19 @@
 /* FrokaMC.uz - Minecraft Premium Web Portal Style */
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=VT323&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=VT323&display=swap');
 
 :root {
   --mc-gold: #f59e0b;
+  --mc-gold-glow: rgba(245, 158, 11, 0.4);
   --mc-green: #10b981;
-  --mc-diamond: #06b6d4;
+  --mc-green-glow: rgba(16, 185, 129, 0.4);
+  --mc-cyan: #06b6d4;
+  --mc-cyan-glow: rgba(6, 182, 212, 0.4);
   --mc-red: #ef4444;
+  --mc-red-glow: rgba(239, 68, 68, 0.4);
   --mc-purple: #a855f7;
-  --mc-dark-bg: #0b0f19;
-  --mc-card-bg: rgba(17, 24, 39, 0.85);
+  --mc-purple-glow: rgba(168, 85, 247, 0.4);
+  --mc-dark-bg: #080c14;
+  --mc-card-bg: rgba(11, 16, 29, 0.88);
   --mc-border: rgba(255, 255, 255, 0.08);
 }
 
@@ -25,9 +30,9 @@ body {
   color: #f1f5f9;
   overflow-x: hidden;
   background-image: 
-    radial-gradient(circle at 15% 15%, rgba(245, 158, 11, 0.06) 0%, transparent 40%),
-    radial-gradient(circle at 85% 30%, rgba(6, 182, 212, 0.06) 0%, transparent 40%),
-    radial-gradient(circle at 50% 80%, rgba(168, 85, 247, 0.05) 0%, transparent 50%),
+    radial-gradient(circle at 15% 15%, rgba(245, 158, 11, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 85% 25%, rgba(6, 182, 212, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 50% 80%, rgba(168, 85, 247, 0.06) 0%, transparent 50%),
     linear-gradient(to bottom, #070a10, #0a0f1d, #080c14);
   background-attachment: fixed;
   min-height: 100vh;
@@ -36,41 +41,86 @@ body {
 /* Minecraft Pixel Font Accent for specific headings */
 .font-pixel {
   font-family: 'VT323', monospace;
-  letter-spacing: 1.5px;
+  letter-spacing: 2px;
 }
 
-/* Glassmorphism Cards */
+/* Floating Minecraft block particles background */
+.pixel-particles {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.pixel-particle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: rgba(245, 158, 11, 0.25);
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.6);
+  border-radius: 1px;
+  animation: floatUp 14s linear infinite;
+}
+
+@keyframes floatUp {
+  0% {
+    transform: translateY(105vh) rotate(0deg) scale(0.6);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.8;
+  }
+  80% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(-10vh) rotate(360deg) scale(1.2);
+    opacity: 0;
+  }
+}
+
+/* Glassmorphism Cards with dynamic neon borders */
 .glass-card {
-  background: rgba(15, 23, 42, 0.75);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(11, 16, 29, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 20px;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .glass-card:hover {
-  border-color: rgba(245, 158, 11, 0.3);
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5), 0 0 20px -5px rgba(245, 158, 11, 0.15);
+  border-color: rgba(245, 158, 11, 0.35);
+  box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.6), 0 0 25px -5px rgba(245, 158, 11, 0.2);
+}
+
+.glass-card-moder:hover {
+  border-color: rgba(6, 182, 212, 0.4) !important;
+  box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.6), 0 0 25px -5px rgba(6, 182, 212, 0.25) !important;
 }
 
 /* Glow effects */
 .glow-gold {
-  box-shadow: 0 0 25px -5px rgba(245, 158, 11, 0.35);
+  box-shadow: 0 0 30px -5px rgba(245, 158, 11, 0.45);
 }
 
 .glow-cyan {
-  box-shadow: 0 0 25px -5px rgba(6, 182, 212, 0.35);
+  box-shadow: 0 0 30px -5px rgba(6, 182, 212, 0.45);
 }
 
 .glow-purple {
-  box-shadow: 0 0 25px -5px rgba(168, 85, 247, 0.35);
+  box-shadow: 0 0 30px -5px rgba(168, 85, 247, 0.45);
+}
+
+.glow-green {
+  box-shadow: 0 0 30px -5px rgba(16, 185, 129, 0.45);
 }
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
   background: #080c14;
@@ -87,18 +137,21 @@ body {
 .badge-tier-splus {
   background: linear-gradient(135deg, #ef4444, #f59e0b);
   color: #fff;
-  font-weight: 800;
-  text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+  font-weight: 900;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.4);
 }
 .badge-tier-s {
   background: linear-gradient(135deg, #f59e0b, #eab308);
   color: #000;
-  font-weight: 800;
+  font-weight: 900;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.4);
 }
 .badge-tier-a {
   background: linear-gradient(135deg, #8b5cf6, #c084fc);
   color: #fff;
   font-weight: 800;
+  box-shadow: 0 0 12px rgba(139, 92, 246, 0.35);
 }
 .badge-tier-b {
   background: linear-gradient(135deg, #0284c7, #38bdf8);
@@ -113,125 +166,146 @@ body {
 
 /* Floating animation for hero banner */
 @keyframes floatAnimation {
-  0% { transform: translateY(0px); }
-  50% { transform: translateY(-8px); }
-  100% { transform: translateY(0px); }
+  0% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(1deg); }
+  100% { transform: translateY(0px) rotate(0deg); }
 }
 
 .animate-float {
-  animation: floatAnimation 4s ease-in-out infinite;
+  animation: floatAnimation 4.5s ease-in-out infinite;
 }
 
 /* Pulse glow animation */
 @keyframes pulseGlow {
   0%, 100% { filter: drop-shadow(0 0 15px rgba(245, 158, 11, 0.4)); }
-  50% { filter: drop-shadow(0 0 30px rgba(245, 158, 11, 0.8)); }
+  50% { filter: drop-shadow(0 0 35px rgba(245, 158, 11, 0.85)); }
 }
 
 .animate-pulse-glow {
-  animation: pulseGlow 3s infinite;
+  animation: pulseGlow 2.5s infinite;
 }
 
 /* Minecraft Skin Render Helper */
 .skin-head {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
-  border-radius: 6px;
+  border-radius: 12px;
   background-color: #1e293b;
+  transition: transform 0.25s ease;
+}
+
+.skin-head:hover {
+  transform: scale(1.08) rotate(-3deg);
 }
 
 /* Modal styling */
 .modal-backdrop {
-  background: rgba(4, 7, 15, 0.85);
-  backdrop-filter: blur(8px);
+  background: rgba(4, 7, 15, 0.88);
+  backdrop-filter: blur(10px);
 }
 
 /* Custom Toast notification */
 #toast-container {
   position: fixed;
-  bottom: 24px;
+  top: 24px;
   right: 24px;
   z-index: 9999;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  max-width: 380px;
+  max-width: 400px;
 }
 
 .toast {
-  padding: 14px 18px;
-  border-radius: 12px;
-  font-size: 14px;
+  padding: 14px 20px;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 600;
   display: flex;
   align-items: center;
   gap: 12px;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
-  animation: slideIn 0.3s ease-out forwards;
-  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.6), 0 0 15px rgba(255, 255, 255, 0.05);
+  animation: slideInTop 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  border: 1px solid rgba(255,255,255,0.12);
   color: white;
+  backdrop-filter: blur(12px);
 }
 
 .toast-success {
-  background: #064e3b;
+  background: rgba(6, 78, 59, 0.95);
   border-color: #10b981;
+  box-shadow: 0 10px 30px -5px rgba(16, 185, 129, 0.4);
 }
 
 .toast-error {
-  background: #7f1d1d;
+  background: rgba(127, 29, 29, 0.95);
   border-color: #ef4444;
+  box-shadow: 0 10px 30px -5px rgba(239, 68, 68, 0.4);
 }
 
 .toast-info {
-  background: #1e3a8a;
-  border-color: #3b82f6;
+  background: rgba(15, 23, 42, 0.95);
+  border-color: #06b6d4;
+  box-shadow: 0 10px 30px -5px rgba(6, 182, 212, 0.35);
 }
 
-@keyframes slideIn {
+@keyframes slideInTop {
   from {
-    transform: translateX(100%);
+    transform: translateY(-40px) scale(0.92);
     opacity: 0;
   }
   to {
-    transform: translateX(0);
+    transform: translateY(0) scale(1);
     opacity: 1;
   }
 }
 
 /* Cyber Grid Background */
 .cyber-grid {
-  background-size: 40px 40px;
+  background-size: 36px 36px;
   background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
 }
 
-/* Neon Gradient Animated Borders */
-.neon-border-gold {
+/* Shimmer Button Effect */
+.btn-shimmer {
   position: relative;
-  border: 1px solid rgba(245, 158, 11, 0.4);
-  box-shadow: 0 0 25px -5px rgba(245, 158, 11, 0.25);
+  overflow: hidden;
 }
 
-.neon-border-gold::before {
+.btn-shimmer::after {
   content: '';
   position: absolute;
-  top: -1px; left: -1px; right: -1px; bottom: -1px;
-  border-radius: inherit;
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.6), transparent, rgba(6, 182, 212, 0.4));
-  pointer-events: none;
-  z-index: -1;
-  opacity: 0.5;
+  top: -50%;
+  left: -60%;
+  width: 40%;
+  height: 200%;
+  background: linear-gradient(
+    60deg,
+    rgba(255, 255, 255, 0) 20%,
+    rgba(255, 255, 255, 0.25) 50%,
+    rgba(255, 255, 255, 0) 80%
+  );
+  transform: rotate(25deg);
+  animation: shimmerAnim 3.5s infinite;
+}
+
+@keyframes shimmerAnim {
+  0% { left: -60%; }
+  35% { left: 140%; }
+  100% { left: 140%; }
 }
 
 /* Auth card animation */
 .auth-fade-enter {
-  animation: authFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: authFadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes authFadeIn {
   from {
     opacity: 0;
-    transform: scale(0.96) translateY(8px);
+    transform: scale(0.95) translateY(14px);
   }
   to {
     opacity: 1;
@@ -239,9 +313,22 @@ body {
   }
 }
 
-/* Tab indicator active style */
-.active-role-pill {
-  background: rgba(245, 158, 11, 0.2) !important;
-  color: #fbbf24 !important;
-  border-color: rgba(245, 158, 11, 0.5) !important;
+/* Minecraft Slot Card Styling */
+.mc-slot {
+  background: #0d1322;
+  border: 2px solid #1e293b;
+  border-top-color: #0b0f19;
+  border-left-color: #0b0f19;
+  border-bottom-color: #334155;
+  border-right-color: #334155;
+  box-shadow: inset 2px 2px 5px rgba(0,0,0,0.6);
+  border-radius: 12px;
+}
+
+/* RCON Console Box */
+.terminal-box {
+  background: #050811;
+  font-family: 'Consolas', 'Courier New', monospace;
+  border: 1px solid #1e293b;
+  box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
 }

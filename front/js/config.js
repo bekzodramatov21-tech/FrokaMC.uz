@@ -12,12 +12,20 @@ const CONFIG = {
   DISCORD_URL: 'https://discord.gg/frokamc'
 };
 
-// Skin Avatar Helper via mc-heads or minotar
+// Skin Avatar Helper via mc-heads
 function getSkinAvatarUrl(nickname, size = 64) {
   if (!nickname || !nickname.trim()) {
     return 'https://mc-heads.net/avatar/steve/' + size;
   }
   return `https://mc-heads.net/avatar/${encodeURIComponent(nickname.trim())}/${size}`;
+}
+
+// Full body 3D skin render
+function getSkinBodyUrl(nickname) {
+  if (!nickname || !nickname.trim()) {
+    return 'https://mc-heads.net/body/steve/right';
+  }
+  return `https://mc-heads.net/body/${encodeURIComponent(nickname.trim())}/right`;
 }
 
 // Toast Notification Manager
@@ -36,13 +44,13 @@ function showToast(message, type = 'info') {
   if (type === 'success') icon = '✅';
   if (type === 'error') icon = '❌';
 
-  toast.innerHTML = `<span>${icon}</span><div class="flex-1">${message}</div>`;
+  toast.innerHTML = `<span class="text-base">${icon}</span><div class="flex-1">${message}</div>`;
   container.appendChild(toast);
 
   setTimeout(() => {
     toast.style.opacity = '0';
-    toast.style.transform = 'translateX(100%)';
-    toast.style.transition = 'all 0.3s ease-in';
-    setTimeout(() => toast.remove(), 300);
-  }, 4000);
+    toast.style.transform = 'translateY(-20px)';
+    toast.style.transition = 'all 0.35s cubic-bezier(0.16, 1, 0.3, 1)';
+    setTimeout(() => toast.remove(), 350);
+  }, 4200);
 }
